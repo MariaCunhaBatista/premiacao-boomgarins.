@@ -39,7 +39,7 @@ const AV=[{n:"Papai Noel",f:"papai"},{n:"Mamãe Noel",f:"mamae"},{n:"Rena",f:"re
 const COLS=["#c0394f","#ecb8bb","#7f8f48","#e8c477","#86a9d1","#b49ad0"];
 const avHTML=(a,c,cls="")=>{a=Number.isInteger(a)&&AV[a]?a:0;c=Number.isInteger(c)&&COLS[c]?c:0;return `<span class="av ${cls}" style="--c:${COLS[c]}"><img src="img/${AV[a].f}.png" alt="${esc(AV[a].n)}" draggable="false"></span>`};
 const avFor=n=>{const x=S.avs&&S.avs[n];return x?avHTML(x.a,x.c,"sm"):""};
-const APP_V=15;
+const APP_V=16;
 setInterval(async()=>{try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});const j=await r.json();if(j&&j.v>APP_V&&(isPlayer()?!(hostPeer()&&hostPeer().presence.st==="q"):["home","lobby","board","setup"].includes(S.screen)))location.reload()}catch(e){}},45000);
 const KEY="boomgarins-live-v2",PKEY="boomgarins-player-v2";
 const $=id=>document.getElementById(id);
@@ -173,7 +173,6 @@ function vReveal(){
     <div class="big" style="font-size:clamp(26px,3.6vw,42px)">${esc(c.q)}</div>
     <p class="eyebrow" id="drum">${c.div==="f"?"Que descanse em paz.":"Resultado da votação"}</p>
     <div class="chart" id="chart">${(()=>{const pos=[];t.forEach((r,j)=>{pos[j]=r.p<=0?0:(j&&t[j-1].p===r.p?pos[j-1]:j+1)});return t.map((r,j)=>{const n=r.m[0],z=r.p<=0;return `<div class="ccol ${z?"zero":"r"+pos[j]}" style="--d:${j*.12}s"><b class="ccount">${n}<small>${n===1?"voto":"votos"}</small></b><div class="ctrack"><i class="cbar" data-w="${r.p/max*100}"></i></div>${z?`<span class="orn nopos"></span>`:`<span class="orn">${pos[j]}º</span>`}<span class="cname">${esc(r.n)}</span></div>`}).join("")})()}</div>
-    <p class="note">${nv} ${nv===1?"pessoa votou":"pessoas votaram"}</p>
     <div class="row">${DEMO?`<button class="b-grn" id="endDemo">Sair do exemplo</button>`:`<button class="b-blue" id="toBoard">Placar geral</button><button class="b-grn" id="next" style="font-size:18px">${last?"Ver o grande final":"Próxima pergunta"}</button>`}</div>
   </div>`;
 }
