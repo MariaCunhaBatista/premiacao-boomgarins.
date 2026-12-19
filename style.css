@@ -103,3 +103,25 @@ body.dead .cbar{background:linear-gradient(90deg,#8d7a8f,#d9d2e6)}
 @keyframes tglowF{0%,100%{filter:grayscale(1) brightness(1.2) drop-shadow(0 0 8px rgba(255,255,255,.5))}50%{filter:grayscale(1) brightness(1.35) drop-shadow(0 0 30px rgba(255,255,255,1))}}
 .finf .ftro svg,.finf.finale:has(.dimmer) .ftro svg{animation:tglowF 2.4s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.dimmer{display:none}.crow{opacity:1;transform:none}}
+
+.tile .md{font-size:13px!important;font-weight:800;text-transform:lowercase;background:var(--burg);color:#fff4ea;border-radius:99px;padding:4px 10px;letter-spacing:.02em}
+body.dead .tile .md{background:#e8e4da;color:#141417}
+
+/* vertical chart */
+.chart{display:flex!important;align-items:flex-end;justify-content:center;gap:clamp(10px,2vw,26px);max-width:1100px;margin:26px auto 10px;padding:0 8px;grid-template-columns:none}
+.ccol{flex:1 1 0;max-width:120px;display:flex;flex-direction:column;align-items:center;gap:8px;opacity:0;transform:translateY(16px)}
+.chart.in .ccol{animation:crin .5s cubic-bezier(.3,1.3,.5,1) var(--d) forwards}
+.ccol .ctrack{position:relative;width:100%;height:clamp(180px,34vh,340px);border-radius:16px 16px 6px 6px;background:rgba(74,18,32,.07);overflow:hidden;display:flex;align-items:flex-end}
+.ccol .cbar{width:100%;height:0;border-radius:14px 14px 0 0;border:2px solid var(--ink);border-bottom:0;transition:height 1.6s cubic-bezier(.25,1.15,.4,1) calc(var(--d) + .2s);background:repeating-linear-gradient(135deg,#c0283d 0 12px,#fff4ea 12px 24px)}
+.ccol.r1 .cbar{background:repeating-linear-gradient(135deg,#d9a93a 0 12px,#fff4ea 12px 24px)}
+.ccol.r3 .cbar{background:repeating-linear-gradient(135deg,#6f7d3c 0 12px,#fff4ea 12px 24px)}
+.ccol .ccount{font:800 clamp(22px,2.6vw,32px)/1 Georgia,serif;display:flex;flex-direction:column;align-items:center}
+.ccol .ccount small{font:600 12px "Trebuchet MS",sans-serif;opacity:.75}
+.ccol .cname{font-weight:700;font-size:clamp(14px,1.5vw,18px);text-align:center;line-height:1.15}
+.ccol .orn{width:40px;height:40px;font-size:15px}
+body.dead .ccol .ctrack{background:#1b1b20}
+body.dead .ccol .cbar{background:linear-gradient(180deg,#d9d2e6,#8d7a8f);border-color:#55555c}
+body.dead .ccol .cname,body.dead .ccol .ccount{color:#e8e4da}
+@media(max-width:600px){.ccol .ctrack{height:200px}.ccol .orn{width:32px;height:32px;font-size:12px}}
+@media (prefers-reduced-motion:reduce){.ccol{opacity:1;transform:none}}
+.ccol.r1,body.dead .ccol.r1{background:none!important}

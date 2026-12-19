@@ -60,7 +60,7 @@ let DEMO=null;
 const allVotes=i=>DEMO&&DEMO.i===i?DEMO.v:(S.votes[i]||[]).concat(Object.values(S.live[i]||{}));
 function tally(i){
   const c=cats()[i];if(!c)return[];const t=pool(c.div).map((n,k)=>({n,k,p:0,m:[0,0,0]}));
-  for(const v of allVotes(i))v.forEach((k,r)=>{if(t[k]){t[k].p+=3-r;t[k].m[r]++}});
+  for(const v of allVotes(i)){const k=v[0];if(t[k]){t[k].p+=1;t[k].m[0]++}}
   return t.sort((a,b)=>b.p-a.p||b.m[0]-a.m[0]||b.m[1]-a.m[1]||a.n.localeCompare(b.n));
 }
 function totals(div){
@@ -92,7 +92,7 @@ function confetti(n=140){
 }
 function tilesHTML(names,picked,clickable){
   return `<div class="tiles">${names.map((n,k)=>{const r=picked?picked.indexOf(k):-1;const T=clickable?"button":"div";
-    return `<${T} class="tile c${k%4}${r>=0?" on":""}" ${clickable?`data-k="${k}" type="button"`:""}><span>${esc(n)}</span>${r>=0?`<span class="md">${r+1}º</span>`:""}</${T}>`}).join("")}</div>`;
+    return `<${T} class="tile c${k%4}${r>=0?" on":""}" ${clickable?`data-k="${k}" type="button"`:""}><span>${esc(n)}</span>${r>=0?`<span class="md">meu voto</span>`:""}</${T}>`}).join("")}</div>`;
 }
 
 /* ---------- HOST VIEWS ---------- */
@@ -170,7 +170,7 @@ function vReveal(){
   return `<div class="center">
     <div class="big" style="font-size:clamp(26px,3.6vw,42px)">${esc(c.q)}</div>
     <p class="eyebrow" id="drum">${c.div==="f"?"Que descanse em paz.":"Resultado da votação"}</p>
-    <div class="chart" id="chart">${t.map((r,j)=>{const n=r.m[0]+r.m[1]+r.m[2];return `<div class="crow r${j+1}" style="--d:${j*.18}s"><span class="orn">${j+1}º</span><div class="cmain"><div class="cname">${c.div==="v"?avFor(r.n):""}<span>${esc(r.n)}</span></div><div class="ctrack"><i class="cbar" data-w="${r.p/max*100}"></i></div></div><b class="vcount">${n}<small>${n===1?"voto":"votos"}</small></b></div>`}).join("")}</div>
+    <div class="chart" id="chart">${t.map((r,j)=>{const n=r.m[0];return `<div class="ccol r${j+1}" style="--d:${j*.12}s"><b class="ccount">${n}<small>${n===1?"voto":"votos"}</small></b><div class="ctrack"><i class="cbar" data-w="${r.p/max*100}"></i></div><span class="orn">${j+1}º</span><span class="cname">${esc(r.n)}</span></div>`}).join("")}</div>
     <p class="note">${nv} ${nv===1?"pessoa votou":"pessoas votaram"}</p>
     <div class="row">${DEMO?`<button class="b-grn" id="endDemo">Sair do exemplo</button>`:`<button class="b-blue" id="toBoard">Placar geral</button><button class="b-grn" id="next" style="font-size:18px">${last?"Ver o grande final":"Próxima pergunta"}</button>`}</div>
   </div>`;
@@ -186,7 +186,7 @@ function vBoard(){
 }
 function finalPod(div){
   const t=totals(div).filter(r=>r.p>0).slice(0,3),sh=S._revealed||reduce()?" show":"";
-  const col=(r,cls,num)=>r?`<div class="pcol${sh} ${cls}" id="f${cls}">${div==="v"?avFor(r.n):""}<div class="pname">${esc(r.n)}</div><div class="ppts">${r.p} ${r.p===1?"ponto":"pontos"}</div><div class="pbar">${num}</div></div>`:`<div class="pcol${sh} ${cls}" id="f${cls}"></div>`;
+  const col=(r,cls,num)=>r?`<div class="pcol${sh} ${cls}" id="f${cls}">${div==="v"?avFor(r.n):""}<div class="pname">${esc(r.n)}</div><div class="ppts">${r.p} ${r.p===1?"voto":"votos"}</div><div class="pbar">${num}</div></div>`:`<div class="pcol${sh} ${cls}" id="f${cls}"></div>`;
   return t.length?`<div class="podium">${col(t[1],"p2","2")}${col(t[0],"p1","1")}${col(t[2],"p3","3")}</div>`:`<p class="sub" style="margin:50px 0">Nenhuma categoria revelada ainda.</p>`;
 }
 const DIM=()=>S._revealed||reduce()?"":`<div class="dimmer" id="dim"></div>`;
@@ -220,13 +220,13 @@ function vSetup(){
 let ov=null,newArm=false;
 function drawOv(){
   const el=$("ov");if(!ov){el.innerHTML="";return}
-  const c=cats()[S.cur],names=pool(c.div),need=Math.min(3,names.length);
+  const c=cats()[S.cur],names=pool(c.div),need=Math.min(1,names.length);
   el.innerHTML=ov.done?`<div class="overlay"><div class="in center"><div class="ok">Voto registrado</div><p class="sub">Passe o aparelho para a próxima pessoa.</p><div class="row"><button class="b-grn" id="ovNext">Próxima pessoa</button><button class="b-blue" id="ovClose">Voltar pro telão</button></div></div></div>`
-  :`<div class="overlay"><div class="in center"><div class="big" style="font-size:clamp(24px,4vw,40px)">${esc(c.q)}</div><p class="sub">Toque em ordem: 1º, 2º e 3º lugar. Toque de novo para desmarcar.</p>${tilesHTML(names,ov.pick,true)}<div class="row"><button class="b-blue" id="ovClose">Cancelar</button><button class="b-grn" id="ovOk" ${ov.pick.length===need?"":"disabled"}>Confirmar voto</button></div></div></div>`;
+  :`<div class="overlay"><div class="in center"><div class="big" style="font-size:clamp(24px,4vw,40px)">${esc(c.q)}</div><p class="sub">Toque em quem você vota. Toque de novo para desmarcar.</p>${tilesHTML(names,ov.pick,true)}<div class="row"><button class="b-blue" id="ovClose">Cancelar</button><button class="b-grn" id="ovOk" ${ov.pick.length===need?"":"disabled"}>Confirmar voto</button></div></div></div>`;
 }
 $("ov").addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b||!ov)return;
-  if(b.dataset.k!==undefined){const k=+b.dataset.k,p=ov.pick,i=p.indexOf(k),need=Math.min(3,pool(cats()[S.cur].div).length);if(i>=0)p.splice(i,1);else if(p.length<need)p.push(k);drawOv();return}
+  if(b.dataset.k!==undefined){const k=+b.dataset.k,p=ov.pick,i=p.indexOf(k),need=Math.min(1,pool(cats()[S.cur].div).length);if(i>=0)p.splice(i,1);else if(need===1)ov.pick=[k];else if(p.length<need)p.push(k);drawOv();return}
   if(b.id==="ovOk"){(S.votes[S.cur]=S.votes[S.cur]||[]).push(ov.pick.slice());save();ov.done=true;drawOv();updateStatus();return}
   if(b.id==="ovNext"){ov={pick:[],done:false};drawOv();return}
   if(b.id==="ovClose"){ov=null;drawOv()}
@@ -268,11 +268,11 @@ function vPlayer(){
   const h=hostPeer(),hp=h&&h.presence;
   if(!hp)return `<div class="phone"><div class="ok">Conectando na sala ${esc(P.pin)}…</div><p class="sub">Confira se o código é o mesmo do telão.</p><div class="row"><button class="b-blue" id="leave">Trocar de sala</button></div></div>`;
   if(hp.st==="q"&&typeof hp.q==="string"&&Array.isArray(hp.n)){
-    const names=hp.n.map(String),need=Math.min(3,names.length),sent=sentFor===hp.i;
+    const names=hp.n.map(String),need=Math.min(1,names.length),sent=sentFor===hp.i;
     return `<div class="phone">
       <div class="qhead"><div class="timer" id="timer" style="--p:${Math.max(0,Math.min(100,(hp.left||0)/(hp.tot||1)*100))}"><b id="tnum">${hp.left??""}</b></div></div>
       <div class="big">${esc(hp.q)}</div>
-      <p class="sub">${sent?(ackFor===hp.i?"Voto recebido! Dá para trocar até o tempo acabar.":(voteErr||"Enviando seu voto…")):"Toque em ordem: 1º, 2º e 3º lugar."}</p>
+      <p class="sub">${sent?(ackFor===hp.i?"Voto recebido! Dá para trocar até o tempo acabar.":(voteErr||"Enviando seu voto…")):"Toque em quem você vota."}</p>
       ${tilesHTML(names,pick,true)}
       <div class="row"><button class="b-grn" id="send" ${pick.length===need?"":"disabled"} style="font-size:18px">${sent?"Trocar voto":"Enviar voto"}</button></div>
     </div>`;
@@ -309,7 +309,7 @@ function render(){
 }
 function animateReveal(){
   const bars=[...document.querySelectorAll(".cbar")];
-  const fill=()=>bars.forEach(b=>b.style.width=b.dataset.w+"%");
+  const fill=()=>bars.forEach(b=>b.style.height=Math.max(b.dataset.w>0?4:0,+b.dataset.w)+"%");
   if(S._revealed||reduce()){document.getElementById("chart")?.classList.add("in");fill();S._revealed=true;return}
   animUntil=Date.now()+2200;animScr=S.screen;
   requestAnimationFrame(()=>{document.getElementById("chart")?.classList.add("in");revealTimers.push(setTimeout(fill,350));revealTimers.push(setTimeout(()=>confetti(cats()[S.cur].div==="f"?40:90),1600))});
@@ -370,7 +370,7 @@ function pollVotes(){
     const {data,error}=await sb.from("votes").select("voter,picks").eq("pin",S.pin).eq("cat",cur);
     if(error||!Array.isArray(data)||S.screen!=="question"||S.cur!==cur)return;
     const n=pool(cats()[cur].div).length,m=S.live[cur]=S.live[cur]||{};let ch=false;
-    for(const r of data){const k=(r.picks||[]).filter(x=>Number.isInteger(x)&&x>=0&&x<n);if(k.length!==Math.min(3,n)||new Set(k).size!==k.length)continue;const vk=String(r.voter).slice(0,40);if(JSON.stringify(m[vk])!==JSON.stringify(k)){m[vk]=k;ch=true}}
+    for(const r of data){const k=(r.picks||[]).filter(x=>Number.isInteger(x)&&x>=0&&x<n);if(k.length!==Math.min(1,n)||new Set(k).size!==k.length)continue;const vk=String(r.voter).slice(0,40);if(JSON.stringify(m[vk])!==JSON.stringify(k)){m[vk]=k;ch=true}}
     if(ch){save();updateStatus()}
   };
   pull();pollT=setInterval(pull,1200);
@@ -402,7 +402,7 @@ function gotVote(v){
   const nick=v.nick.slice(0,40);
   if(S.screen!=="question"||v.c!==S.cur){if(room)room.send("ack",{nick,c:v.c,late:true});return}
   const n=pool(cats()[S.cur].div).length,k=v.k.filter(x=>Number.isInteger(x)&&x>=0&&x<n);
-  if(k.length!==Math.min(3,n)||new Set(k).size!==k.length)return;
+  if(k.length!==Math.min(1,n)||new Set(k).size!==k.length)return;
   const m=S.live[S.cur]=S.live[S.cur]||{};m[nick]=k;save();
   if(room)room.send("ack",{nick,c:v.c});
   updateStatus();
@@ -429,7 +429,7 @@ function onPeers(ch){
     const n=pool(cats()[S.cur].div).length;let changed=false;
     for(const p of players()){const pr=p.presence;if(pr.c!==S.cur||!Array.isArray(pr.k))continue;
       const k=pr.k.filter(x=>Number.isInteger(x)&&x>=0&&x<n);
-      if(k.length!==Math.min(3,n)||new Set(k).size!==k.length)continue;
+      if(k.length!==Math.min(1,n)||new Set(k).size!==k.length)continue;
       const m=S.live[S.cur]=S.live[S.cur]||{},vk=pr.nick.slice(0,40);if(JSON.stringify(m[vk])!==JSON.stringify(k)){m[vk]=k;changed=true}}
     if(changed)save();
     updateStatus();return;
@@ -465,7 +465,7 @@ $("app").addEventListener("submit",async e=>{
 $("app").addEventListener("click",async e=>{
   const b=e.target.closest("button");if(!b)return;const id=b.id;
   if(isPlayer()){
-    if(b.dataset.k!==undefined){const h=hostPeer(),n=h&&Array.isArray(h.presence.n)?h.presence.n.length:0,need=Math.min(3,n),k=+b.dataset.k,i=pick.indexOf(k);if(i>=0)pick.splice(i,1);else if(pick.length<need)pick.push(k);render();return}
+    if(b.dataset.k!==undefined){const h=hostPeer(),n=h&&Array.isArray(h.presence.n)?h.presence.n.length:0,need=Math.min(1,n),k=+b.dataset.k,i=pick.indexOf(k);if(i>=0)pick.splice(i,1);else if(need===1)pick=[k];else if(pick.length<need)pick.push(k);render();return}
     if(b.dataset.name!==undefined){P.draft=b.dataset.name;joinErr="";render();return}
     if(b.dataset.av!==undefined){P.av=+b.dataset.av;save();render();return}
     if(b.dataset.co!==undefined){P.co=+b.dataset.co;save();render();return}
@@ -488,7 +488,7 @@ $("app").addEventListener("click",async e=>{
     let p;do{p=String(1000+Math.floor(Math.random()*9000))}while(p===S.pin);S.pin=p;
     save();render();await openRoom(S.pin);render();return}
   if(id==="openLobby"){if(!S.pin)S.pin=String(1000+Math.floor(Math.random()*9000));save();go("lobby");if(!room)await openRoom(S.pin);render();return}
-  if(id==="demo"){const n=pool("v").length;const v=[];for(let j=0;j<7;j++){const a=[...Array(n).keys()].sort(()=>Math.random()-.5);v.push(a.slice(0,Math.min(3,n)))}DEMO={i:0,v,prevCur:S.cur};S.cur=0;S.screen="reveal";S._revealed=false;window.scrollTo(0,0);render();return}
+  if(id==="demo"){const n=pool("v").length;const v=[];for(let j=0;j<7;j++){const a=[...Array(n).keys()].sort(()=>Math.random()-.5);v.push(a.slice(0,Math.min(1,n)))}DEMO={i:0,v,prevCur:S.cur};S.cur=0;S.screen="reveal";S._revealed=false;window.scrollTo(0,0);render();return}
   if(id==="endDemo"){S.cur=DEMO.prevCur;DEMO=null;go("setup");return}
   if(id==="toggleLocal"){S.localMode=!S.localMode;save();render();return}
   if(id==="start"){let i=0;while(S.done[i])i++;if(i===0&&sb&&S.htok)sb.rpc("host_clear",{p_pin:S.pin,p_token:S.htok,p_cat:null}).then(()=>{},()=>{});if(i>=cats().length){startCat(i);return}S._next=i;S._cnt=5;go("count");return}
