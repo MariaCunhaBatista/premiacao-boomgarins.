@@ -195,7 +195,17 @@ function vFinal(){
   return `<div class="center finale">${DIM()}<div class="trophy ftro">${TROPHY}</div>
   <div class="hero ftitle" style="font-size:clamp(40px,6vw,76px)">Os melhores do ano</div>
   ${finalPod("v")}
-  <div class="row">${hasF?`<button class="b-blue" id="toFinalF">Voltar pros falecidos</button>`:""}<button class="b-blue" id="toBoard">Ver o placar completo</button></div></div>`;
+  <div class="row"><button class="b-grn" id="toConsol">Prêmio de consolação</button>${hasF?`<button class="b-blue" id="toFinalF">Voltar pros falecidos</button>`:""}<button class="b-blue" id="toBoard">Ver o placar completo</button></div></div>`;
+}
+function vConsol(){
+  return `<div class="center consol">
+    <p class="eyebrow">E tem mais um prêmio…</p>
+    <div class="hero" style="font-size:clamp(38px,5.6vw,70px)">Prêmio de consolação</div>
+    <div class="medal"><span class="mshine"></span><img src="img/medalha.webp" alt="Medalha de consolação do Michael"></div>
+    <div class="big mname">Michael</div>
+    <p class="sub">Por ter chegado no finalzinho do ano.</p>
+    <div class="row"><button class="b-blue" id="toFinal">Voltar pro pódio</button><button class="b-blue" id="toBoard">Ver o placar completo</button></div>
+  </div>`;
 }
 const WEB=c=>`<svg class="web ${c}" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#d6d6db" stroke-width="1.2" stroke-linecap="round" opacity=".75"><path d="M0 0L200 70M0 0L170 140M0 0L120 190M0 0L60 200M0 0L200 20"/><path d="M40 14Q34 30 36 42Q24 46 14 58Q4 50 0 40"/><path d="M80 28Q70 56 72 84Q50 92 30 116Q12 98 0 80"/><path d="M122 43Q108 82 110 126Q78 140 46 172Q22 146 0 122"/><path d="M164 58Q148 108 150 166Q104 186 60 200"/><path d="M200 34Q190 50 196 70"/></g><g transform="translate(110 126)"><path d="M0 -126V-8" stroke="#d6d6db" stroke-width="1"/><ellipse cx="0" cy="0" rx="6" ry="8" fill="#0d0d10" stroke="#d6d6db" stroke-width="1.2"/><circle cx="0" cy="-9" r="4" fill="#0d0d10" stroke="#d6d6db" stroke-width="1.2"/><g stroke="#d6d6db" stroke-width="1.2" fill="none" stroke-linecap="round"><path d="M-5 -3q-8 -6 -12 0M-5 1q-9 -2 -13 6M-5 4q-7 3 -9 11M5 -3q8 -6 12 0M5 1q9 -2 13 6M5 4q7 3 9 11"/></g></g></svg>`;
 function vFinalF(){
@@ -299,7 +309,7 @@ function render(){
   document.querySelector("header").style.display=isPlayer()?"none":"";
   const app=$("app");
   if(isPlayer()){app.innerHTML=vPlayer();return}
-  const v={home:vHome,count:vCount,lobby:vLobby,introF:vIntroF,question:vQuestion,reveal:vReveal,board:vBoard,final:vFinal,finalF:vFinalF,setup:vSetup}[S.screen]||vHome;
+  const v={home:vHome,count:vCount,consol:vConsol,lobby:vLobby,introF:vIntroF,question:vQuestion,reveal:vReveal,board:vBoard,final:vFinal,finalF:vFinalF,setup:vSetup}[S.screen]||vHome;
   app.innerHTML=v();
   if(S.screen==="question")runTimer();
   if(S.screen==="reveal")animateReveal();
@@ -351,7 +361,7 @@ function target(){return lobbyRoom&&room?room:null}
 function hostPresence(){
   const r=target();if(!r||isPlayer())return;
   const c=cats()[S.cur];
-  const st={question:"q",reveal:"rev",final:"end",finalF:"end",count:"count"}[S.screen]||"lobby";
+  const st={question:"q",reveal:"rev",final:"end",finalF:"end",consol:"end",count:"count"}[S.screen]||"lobby";
   const left=deadline?Math.max(0,Math.ceil((deadline-Date.now())/1000)):null;
   r.host({r:"h",pin:S.pin,st,i:S.cur,d:c?c.div:null,q:st==="q"&&c?c.q.slice(0,300):null,n:st==="q"&&c?pool(c.div).map(x=>x.slice(0,40)):null,left:st==="q"?left:null,tot:S.cfg.dur,cnt:S.screen==="count"?S._cnt:null,ppl:S.cfg.vivos.map(x=>x.slice(0,40))});
 }
@@ -499,6 +509,7 @@ $("app").addEventListener("click",async e=>{
   if(id==="next"){startCat(S.cur+1);return}
   if(id==="toFinalF"){go("finalF");return}
   if(id==="toFinal"){go("final");return}
+  if(id==="toConsol"){go("consol");setTimeout(()=>{if(S.screen==="consol")confetti(180)},1500);return}
   if(id==="toBoard"){S._from=S.screen;go("board");return}
   if(id==="back"){const f=S._from&&S._from!=="board"?S._from:"lobby";S.screen=f;S._revealed=true;save();render();return}
   if(id==="saveCfg"){

@@ -125,3 +125,11 @@ body.dead .ccol .cname,body.dead .ccol .ccount{color:#e8e4da}
 @media(max-width:600px){.ccol .ctrack{height:200px}.ccol .orn{width:32px;height:32px;font-size:12px}}
 @media (prefers-reduced-motion:reduce){.ccol{opacity:1;transform:none}}
 .ccol.r1,body.dead .ccol.r1{background:none!important}
+
+/* consolation */
+.consol .medal{position:relative;width:min(70vw,340px);margin:14px auto 6px;transform-origin:50% 0;animation:mdrop 1.6s cubic-bezier(.3,1.4,.5,1) both,mswing 3.2s ease-in-out 1.6s infinite}
+.consol .medal img{width:100%;height:auto;display:block;filter:drop-shadow(0 10px 18px rgba(74,18,32,.35))}
+.consol .mshine{position:absolute;left:50%;top:62%;width:460px;height:460px;margin:-230px 0 0 -230px;border-radius:50%;background:repeating-conic-gradient(rgba(255,222,130,.5) 0 7deg,transparent 7deg 18deg);-webkit-mask:radial-gradient(circle,#000 18%,transparent 66%);mask:radial-gradient(circle,#000 18%,transparent 66%);animation:spin 16s linear infinite;z-index:-1;pointer-events:none}
+@keyframes mdrop{0%{transform:translateY(-120vh) rotate(-12deg)}100%{transform:none}}
+@keyframes mswing{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.consol .mname{font-size:clamp(34px,4.6vw,56px)!important;margin-top:6px;animation:cpop .7s cubic-bezier(.3,1.6,.5,1) 1.4s both}
