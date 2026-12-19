@@ -39,7 +39,7 @@ const AV=[{n:"Papai Noel",f:"papai"},{n:"Mamãe Noel",f:"mamae"},{n:"Rena",f:"re
 const COLS=["#c0394f","#ecb8bb","#7f8f48","#e8c477","#86a9d1","#b49ad0"];
 const avHTML=(a,c,cls="")=>{a=Number.isInteger(a)&&AV[a]?a:0;c=Number.isInteger(c)&&COLS[c]?c:0;return `<span class="av ${cls}" style="--c:${COLS[c]}"><img src="img/${AV[a].f}.png" alt="${esc(AV[a].n)}" draggable="false"></span>`};
 const avFor=n=>{const x=S.avs&&S.avs[n];return x?avHTML(x.a,x.c,"sm"):""};
-const APP_V=13;
+const APP_V=14;
 setInterval(async()=>{try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});const j=await r.json();if(j&&j.v>APP_V&&(isPlayer()?!(hostPeer()&&hostPeer().presence.st==="q"):["home","lobby","board","setup"].includes(S.screen)))location.reload()}catch(e){}},45000);
 const KEY="boomgarins-live-v2",PKEY="boomgarins-player-v2";
 const $=id=>document.getElementById(id);
@@ -86,7 +86,7 @@ async function pullPlayers(){
 function startPlayersPoll(){clearInterval(plT);pullPlayers();plT=setInterval(()=>{if(isPlayer()?(room&&!P.joined):["lobby","question","count"].includes(S.screen))pullPlayers()},2000)}
 const votedNow=()=>Object.keys(S.live[S.cur]||{}).length+(S.votes[S.cur]||[]).length;
 
-function confetti(n=140){
+function confetti(n=140){return;
   const cf=$("cf");if(reduce())return;
   const col=document.body.classList.contains("dead")?["#e8e4da","#8d8d92","#3a3a40"]:["#8c1d30","#ecb8bb","#e8c477","#7f8f48","#fff4ea"];
   let h="";for(let i=0;i<n;i++)h+=`<i style="left:${Math.random()*100}%;background:${col[i%col.length]};clip-path:polygon(50% 0,61% 38%,100% 50%,61% 62%,50% 100%,39% 62%,0 50%,39% 38%);animation-duration:${2.2+Math.random()*2.5}s;animation-delay:${Math.random()*.8}s"></i>`;
