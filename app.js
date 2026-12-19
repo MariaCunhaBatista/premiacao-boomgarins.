@@ -258,7 +258,7 @@ function vPlayer(){
     return `<div class="phone">
       <div class="qhead"><div class="timer" id="timer" style="--p:${Math.max(0,Math.min(100,(hp.left||0)/(hp.tot||1)*100))}"><b id="tnum">${hp.left??""}</b></div></div>
       <div class="big">${esc(hp.q)}</div>
-      <p class="sub">${sent?(ackFor===hp.i?"Voto recebido pelo telão! Dá para trocar até o tempo acabar.":"Enviando seu voto…"):"Toque em ordem: 1º, 2º e 3º lugar."}</p>
+      <p class="sub">${sent?(ackFor===hp.i?"Voto recebido! Dá para trocar até o tempo acabar.":(voteErr||"Enviando seu voto…")):"Toque em ordem: 1º, 2º e 3º lugar."}</p>
       ${tilesHTML(names,pick,true)}
       <div class="row"><button class="b-grn" id="send" ${pick.length===need?"":"disabled"} style="font-size:18px">${sent?"Trocar voto":"Enviar voto"}</button></div>
     </div>`;
@@ -329,7 +329,27 @@ function hostPresence(){
   const left=deadline?Math.max(0,Math.ceil((deadline-Date.now())/1000)):null;
   r.host({r:"h",pin:S.pin,st,i:S.cur,d:c?c.div:null,q:st==="q"&&c?c.q.slice(0,300):null,n:st==="q"&&c?pool(c.div).map(x=>x.slice(0,40)):null,left:st==="q"?left:null,tot:S.cfg.dur,cnt:S.screen==="count"?S._cnt:null,ppl:S.cfg.vivos.map(x=>x.slice(0,40))});
 }
-function go(screen){S.screen=screen;S._revealed=false;save();window.scrollTo(0,0);render()}
+function dbState(){
+  if(isPlayer()||!sb||!S.pin||!S.htok)return;
+  const st=S.screen==="question"?"q":S.screen;
+  sb.rpc("host_set",{p_pin:S.pin,p_token:S.htok,p_state:{st,i:S.cur}}).then(()=>{},()=>{});
+}
+let pollT=null;
+function pollVotes(){
+  clearInterval(pollT);pollT=null;
+  if(isPlayer()||S.screen!=="question"||!sb)return;
+  const cur=S.cur;
+  const pull=async()=>{
+    if(S.screen!=="question"||S.cur!==cur){clearInterval(pollT);pollT=null;return}
+    const {data,error}=await sb.from("votes").select("voter,picks").eq("pin",S.pin).eq("cat",cur);
+    if(error||!Array.isArray(data)||S.screen!=="question"||S.cur!==cur)return;
+    const n=pool(cats()[cur].div).length,m=S.live[cur]=S.live[cur]||{};let ch=false;
+    for(const r of data){const k=(r.picks||[]).filter(x=>Number.isInteger(x)&&x>=0&&x<n);if(k.length!==Math.min(3,n)||new Set(k).size!==k.length)continue;const vk=String(r.voter).slice(0,40);if(JSON.stringify(m[vk])!==JSON.stringify(k)){m[vk]=k;ch=true}}
+    if(ch){save();updateStatus()}
+  };
+  pull();pollT=setInterval(pull,1200);
+}
+function go(screen){const prev=S.screen;S.screen=screen;S._revealed=false;save();window.scrollTo(0,0);if(screen==="question"||prev==="question")dbState();render();if(screen==="question")pollVotes()}
 function startCat(i){
   const cs=cats();if(i>=cs.length){go("final");return}
   S.cur=i;deadline=0;lastLeft=-1;
@@ -361,7 +381,7 @@ function gotVote(v){
   if(room)room.send("ack",{nick,c:v.c});
   updateStatus();
 }
-let voteRetry=null,ackFor=null;
+let voteRetry=null,ackFor=null,voteErr="";
 function gotAck(a){
   if(!isPlayer()||!a||a.nick!==P.nick)return;
   if(sentFor===a.c){clearInterval(voteRetry);voteRetry=null;ackFor=a.late?"late":a.c;render()}
@@ -425,7 +445,7 @@ $("app").addEventListener("click",async e=>{
     if(b.dataset.co!==undefined){P.co=+b.dataset.co;save();render();return}
     if(id==="backName"){P.draft="";render();return}
     if(id==="enter"){claim(P.draft);return}
-    if(id==="send"&&room){const h=hostPeer();if(!h)return;const v={pin:P.pin,nick:P.nick,c:h.presence.i,k:pick.slice()};sentFor=v.c;ackFor=null;room.send("v",v);clearInterval(voteRetry);let tries=0;voteRetry=setInterval(()=>{if(++tries>15||!room){clearInterval(voteRetry);voteRetry=null;return}room.send("v",v)},2000);room.presence({r:"p",pin:P.pin,nick:P.nick,av:P.av,co:P.co,c:v.c,k:v.k}).catch(()=>{});render();return}
+    if(id==="send"&&room){const h=hostPeer();if(!h)return;const v={pin:P.pin,nick:P.nick,c:h.presence.i,k:pick.slice()};sentFor=v.c;ackFor=null;voteErr="";room.send("v",v);sb.rpc("cast_vote",{p_pin:P.pin,p_name:P.nick,p_token:TOK,p_cat:v.c,p_picks:v.k}).then(({error})=>{if(sentFor!==v.c)return;if(!error){clearInterval(voteRetry);voteRetry=null;ackFor=v.c;render()}else if(/votacao_fechada/.test(error.message)){voteErr="A votação dessa pergunta já fechou.";render()}else if(/nao_entrou/.test(error.message)){voteErr="Seu nome saiu da sala. Toque em Trocar de sala e entre de novo.";render()}},()=>{});clearInterval(voteRetry);let tries=0;voteRetry=setInterval(()=>{if(++tries>15||!room){clearInterval(voteRetry);voteRetry=null;return}room.send("v",v)},2000);room.presence({r:"p",pin:P.pin,nick:P.nick,av:P.av,co:P.co,c:v.c,k:v.k}).catch(()=>{});render();return}
     if(id==="toHome"){history.replaceState(null,"",location.pathname);joinErr="";render();return}
     if(id==="leave"){P.joined=false;P.was=false;try{if(room)await room.leave()}catch(err){}room=null;save();if(hashPin())history.replaceState(null,"","#jogar");render()}
     return;
@@ -436,11 +456,11 @@ $("app").addEventListener("click",async e=>{
   if(id==="demo"){const n=pool("v").length;const v=[];for(let j=0;j<7;j++){const a=[...Array(n).keys()].sort(()=>Math.random()-.5);v.push(a.slice(0,Math.min(3,n)))}DEMO={i:0,v,prevCur:S.cur};S.cur=0;S.screen="reveal";S._revealed=false;window.scrollTo(0,0);render();return}
   if(id==="endDemo"){S.cur=DEMO.prevCur;DEMO=null;go("setup");return}
   if(id==="toggleLocal"){S.localMode=!S.localMode;save();render();return}
-  if(id==="start"){let i=0;while(S.done[i])i++;if(i>=cats().length){startCat(i);return}S._next=i;S._cnt=5;go("count");return}
+  if(id==="start"){let i=0;while(S.done[i])i++;if(i===0&&sb&&S.htok)sb.rpc("host_clear",{p_pin:S.pin,p_token:S.htok,p_cat:null}).then(()=>{},()=>{});if(i>=cats().length){startCat(i);return}S._next=i;S._cnt=5;go("count");return}
   if(id==="goQ"){go("question");return}
   if(id==="voteHere"){ov={pick:[],done:false};drawOv();return}
   if(id==="endNow"){closeVoting();return}
-  if(id==="again"){delete S.done[S.cur];deadline=0;go("question");return}
+  if(id==="again"){delete S.done[S.cur];deadline=0;if(sb&&S.htok)sb.rpc("host_clear",{p_pin:S.pin,p_token:S.htok,p_cat:S.cur}).then(()=>{},()=>{});delete S.live[S.cur];go("question");return}
   if(id==="next"){startCat(S.cur+1);return}
   if(id==="toFinalF"){go("finalF");return}
   if(id==="toFinal"){go("final");return}
@@ -454,7 +474,7 @@ $("app").addEventListener("click",async e=>{
     if(!same){S.votes={};S.live={};S.done={};S.cur=0}
     S.cfg=cfg;go("home");return}
   if(id==="reset"){if(!resetArm){resetArm=true;render();setTimeout(()=>{resetArm=false;if(S.screen==="setup")render()},4000);return}
-    resetArm=false;S.votes={};S.live={};S.done={};S.cur=0;go("home");return}
+    resetArm=false;S.votes={};S.live={};S.done={};S.cur=0;if(sb&&S.htok)sb.rpc("host_clear",{p_pin:S.pin,p_token:S.htok,p_cat:null}).then(()=>{},()=>{});go("home");return}
 });
 
 function goDiv(div){
