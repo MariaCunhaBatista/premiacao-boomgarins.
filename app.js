@@ -109,13 +109,25 @@ function vLobby(){
     </div>
     <div class="people">
       <h2>${ps.length?`${ps.length} ${ps.length===1?"pessoa na sala":"pessoas na sala"}`:"Esperando a galera entrar"}</h2>
-      ${ps.length?`<div class="chips">${ps.map(p=>`<span class="chip">${avHTML(p.presence.av,p.presence.co,"sm")}${esc(p.presence.nick.slice(0,20))}</span>`).join("")}</div>`:`<p class="empty">Os nomes aparecem aqui assim que alguém entra.</p>`}
+      ${ps.length?`<div class="bubbles">${ps.map(p=>{const nk=p.presence.nick.slice(0,20),nw=!SEEN.has(nk);SEEN.add(nk);return `<div class="bub${nw?" new":""}">${avHTML(p.presence.av,p.presence.co,"xl")}<span>${esc(nk)}</span></div>`}).join("")}</div>`:`<p class="empty">Os nomes aparecem aqui assim que alguém entra.</p>`}
       ${S.cfg.vivos.length?`<details class="free"><summary>Alguém trocou de celular?</summary><p class="note">Toque no nome para liberar e a pessoa entrar de novo.</p><div class="chips">${S.cfg.vivos.map(n=>`<button class="chip kick" data-kick="${esc(n)}">${esc(n)}</button>`).join("")}</div></details>`:""}
       <div class="row">
         <button class="b-grn" id="start" style="font-size:18px;padding:14px 34px">${nd?"Continuar":"Começar"}</button>
       </div>
     </div>
   </div>`;
+}
+const SEEN=new Set();
+const WREATH=n=>`<div class="wreath"><img src="img/guirlanda.webp" alt=""><b class="cnum" id="cnum">${n}</b></div>`;
+function vCount(){
+  return `<div class="center countbox">${WREATH(S._cnt>0?S._cnt:"")}<div class="hero ctext" id="ctext">${S._cnt>0?"Vai começar!":"Começou!"}</div></div>`;
+}
+let cTimer=null;
+function runCount(){
+  clearInterval(cTimer);S._cnt=5;
+  const paint=()=>{const n=$("cnum"),t=$("ctext");if(n){n.textContent=S._cnt>0?S._cnt:"";n.classList.remove("pop");void n.offsetWidth;n.classList.add("pop")}if(t){t.textContent=S._cnt>0?"Vai começar!":"Começou!";if(S._cnt<=0)t.classList.add("pop")}hostPresence()};
+  paint();
+  cTimer=setInterval(()=>{S._cnt--;paint();if(S._cnt<0){clearInterval(cTimer);cTimer=null;startCat(S._next||0)}},1000);
 }
 function vIntroF(){
   return `<div class="center introf"><div class="hero">Rodada dos<br>Falecidos</div>
@@ -251,6 +263,7 @@ function vPlayer(){
       <div class="row"><button class="b-grn" id="send" ${pick.length===need?"":"disabled"} style="font-size:18px">${sent?"Trocar voto":"Enviar voto"}</button></div>
     </div>`;
   }
+  if(hp.st==="count")return `<div class="phone countbox">${WREATH(hp.cnt>0?hp.cnt:"")}<div class="big ctext">${hp.cnt>0?"Vai começar!":"Começou!"}</div></div>`;
   const msg={rev:["Olha o telão!","O pódio está saindo agora."],end:["Fim da premiação","Valeu por jogar, feliz Natal!"]}[hp.st]||[`Você está na sala, ${P.nick}`,"Olhe para o telão. A próxima pergunta aparece aqui sozinha."];
   return `<div class="phone"><div class="mini-trophy">${TROPHY}</div><div class="ok">${esc(msg[0])}</div><p class="sub">${esc(msg[1])}</p></div>`;
 }
@@ -269,10 +282,11 @@ function render(){
   document.querySelector("header").style.display=isPlayer()?"none":"";
   const app=$("app");
   if(isPlayer()){app.innerHTML=vPlayer();return}
-  const v={home:vHome,lobby:vLobby,introF:vIntroF,question:vQuestion,reveal:vReveal,board:vBoard,final:vFinal,finalF:vFinalF,setup:vSetup}[S.screen]||vHome;
+  const v={home:vHome,count:vCount,lobby:vLobby,introF:vIntroF,question:vQuestion,reveal:vReveal,board:vBoard,final:vFinal,finalF:vFinalF,setup:vSetup}[S.screen]||vHome;
   app.innerHTML=v();
   if(S.screen==="question")runTimer();
   if(S.screen==="reveal")animateReveal();
+  if(S.screen==="count"&&!cTimer)runCount();
   hostPresence();
 }
 function animateReveal(){
@@ -311,9 +325,9 @@ function target(){return lobbyRoom&&room?room:null}
 function hostPresence(){
   const r=target();if(!r||isPlayer())return;
   const c=cats()[S.cur];
-  const st={question:"q",reveal:"rev",final:"end",finalF:"end"}[S.screen]||"lobby";
+  const st={question:"q",reveal:"rev",final:"end",finalF:"end",count:"count"}[S.screen]||"lobby";
   const left=deadline?Math.max(0,Math.ceil((deadline-Date.now())/1000)):null;
-  r.host({r:"h",pin:S.pin,st,i:S.cur,d:c?c.div:null,q:st==="q"&&c?c.q.slice(0,300):null,n:st==="q"&&c?pool(c.div).map(x=>x.slice(0,40)):null,left:st==="q"?left:null,tot:S.cfg.dur,ppl:S.cfg.vivos.map(x=>x.slice(0,40))});
+  r.host({r:"h",pin:S.pin,st,i:S.cur,d:c?c.div:null,q:st==="q"&&c?c.q.slice(0,300):null,n:st==="q"&&c?pool(c.div).map(x=>x.slice(0,40)):null,left:st==="q"?left:null,tot:S.cfg.dur,cnt:S.screen==="count"?S._cnt:null,ppl:S.cfg.vivos.map(x=>x.slice(0,40))});
 }
 function go(screen){S.screen=screen;S._revealed=false;save();window.scrollTo(0,0);render()}
 function startCat(i){
@@ -359,7 +373,7 @@ function onPeers(ch){
     const h=hostPeer();
     if(h&&joinTimer){clearTimeout(joinTimer);joinTimer=null}
     if(h&&h.presence.i!==S._pi){S._pi=h.presence.i;pick=[];sentFor=null;ackFor=null;clearInterval(voteRetry);voteRetry=null}
-    const key=h?h.presence.st+"|"+h.presence.i:"none";
+    const key=h?h.presence.st+"|"+h.presence.i+"|"+(h.presence.st==="count"?h.presence.cnt:""):"none";
     if(!P.joined){S._pk=null;render();return}
     if(key===S._pk&&h&&h.presence.st==="q"){const n=$("tnum"),t=$("timer");if(n)n.textContent=h.presence.left??"";if(t){t.style.setProperty("--p",Math.max(0,(h.presence.left||0)/(h.presence.tot||1)*100));t.classList.toggle("low",(h.presence.left||0)<=5)}return}
     S._pk=key;
@@ -422,7 +436,7 @@ $("app").addEventListener("click",async e=>{
   if(id==="demo"){const n=pool("v").length;const v=[];for(let j=0;j<7;j++){const a=[...Array(n).keys()].sort(()=>Math.random()-.5);v.push(a.slice(0,Math.min(3,n)))}DEMO={i:0,v,prevCur:S.cur};S.cur=0;S.screen="reveal";S._revealed=false;window.scrollTo(0,0);render();return}
   if(id==="endDemo"){S.cur=DEMO.prevCur;DEMO=null;go("setup");return}
   if(id==="toggleLocal"){S.localMode=!S.localMode;save();render();return}
-  if(id==="start"){let i=0;while(S.done[i])i++;startCat(i);return}
+  if(id==="start"){let i=0;while(S.done[i])i++;if(i>=cats().length){startCat(i);return}S._next=i;S._cnt=5;go("count");return}
   if(id==="goQ"){go("question");return}
   if(id==="voteHere"){ov={pick:[],done:false};drawOv();return}
   if(id==="endNow"){closeVoting();return}
@@ -461,7 +475,7 @@ addEventListener("hashchange",()=>{if(isPlayer()&&hashPin()&&hashPin()!==P.pin)c
 function boot(){
   try{const st=JSON.parse(localStorage.getItem(KEY)||"null");if(st&&st.cfg){S=Object.assign(fresh(),st);S.cfg=Object.assign(fresh().cfg,st.cfg)}}catch(e){}
   try{const p=JSON.parse(localStorage.getItem(PKEY)||"null");if(p)P=Object.assign(P,p,{joined:false})}catch(e){}
-  if(S.screen==="question"){S.screen="lobby"}
+  if(S.screen==="question"||S.screen==="count"){S.screen="lobby"}
   S.localMode=false;
   if(!S.pin)S.pin=String(1000+Math.floor(Math.random()*9000));
   S._revealed=S.screen==="reveal";
