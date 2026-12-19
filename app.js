@@ -9,12 +9,20 @@ let sb=null;try{sb=window.supabase.createClient(SB_URL,SB_PK,{realtime:{params:{
 function makeRoom(name){
   return new Promise((res,rej)=>{
     const ch=sb.channel(name,{config:{presence:{key:MYID}}});
-    let cb=null,last=null,ready=false,done=false;
-    const emit=()=>{if(!cb)return;const st=ch.presenceState(),ps=[];for(const k in st){const arr=st[k],m=arr[arr.length-1];if(m&&m.p)ps.push({peer:k,kind:"viewer",sameTab:k===MYID,presence:m.p,updatedAt:m.t||0})}cb({peers:ps})};
+    let cb=null,last=null,ready=false,done=false,hostMsg=null,hostAt=0,hlast=null,hsentAt=0,lastTrack=0,trackTimer=null;
+    const emit=()=>{if(!cb)return;const st=ch.presenceState(),ps=[];for(const k in st){const arr=st[k],m=arr[arr.length-1];if(m&&m.p)ps.push({peer:k,kind:"viewer",sameTab:k===MYID,presence:m.p,updatedAt:m.t||0})}if(hostMsg&&Date.now()-hostAt<20000)ps.push({peer:"host",kind:"viewer",sameTab:false,presence:hostMsg,updatedAt:hostAt});cb({peers:ps})};
     ch.on("presence",{event:"sync"},emit);
-    const api={name,ok:()=>ready,presence:async o=>{const j=JSON.stringify(o);if(last&&last.j===j&&ready)return;last={p:o,t:Date.now(),j};if(ready)await ch.track({p:o,t:last.t})},onPeers:(f)=>{cb=f;emit()},leave:async()=>{ready=false;try{await ch.untrack()}catch(e){}try{await sb.removeChannel(ch)}catch(e){}}};
+    ch.on("broadcast",{event:"h"},m=>{if(m&&m.payload&&m.payload.r==="h"){hostMsg=m.payload;hostAt=Date.now();emit()}});
+    ch.on("broadcast",{event:"hi"},()=>{if(hlast&&ready)sendHost(true)});
+    const sendHost=(force)=>{if(!hlast||!ready)return;const now=Date.now();if(!force&&now-hsentAt<150)return;hsentAt=now;ch.send({type:"broadcast",event:"h",payload:hlast.p}).catch(()=>{})};
+    const doTrack=()=>{trackTimer=null;if(!last||!ready)return;lastTrack=Date.now();ch.track({p:last.p,t:last.t}).catch(()=>{})};
+    const api={name,ok:()=>ready,
+      presence:async o=>{const j=JSON.stringify(o);if(last&&last.j===j)return;last={p:o,t:Date.now(),j};if(!ready||trackTimer)return;const wait=Math.max(0,1500-(Date.now()-lastTrack));if(wait)trackTimer=setTimeout(doTrack,wait);else doTrack()},
+      host:o=>{const j=JSON.stringify(o);if(hlast&&hlast.j===j&&Date.now()-hsentAt<4000)return;hlast={p:o,j};sendHost(true)},
+      onPeers:(f)=>{cb=f;emit()},leave:async()=>{ready=false;clearTimeout(trackTimer);try{await ch.untrack()}catch(e){}try{await sb.removeChannel(ch)}catch(e){}}};
+    setInterval(()=>{if(hlast&&ready)sendHost(true);if(hostMsg&&Date.now()-hostAt>20000){hostMsg=null;emit()}},3000);
     const to=setTimeout(()=>{if(!done){done=true;rej(new Error("timeout"))}},12000);
-    ch.subscribe(s=>{if(s==="SUBSCRIBED"){ready=true;if(last)ch.track({p:last.p,t:last.t}).catch(()=>{});if(!done){done=true;clearTimeout(to);res(api)}if(typeof render==="function")setTimeout(()=>{try{render()}catch(e){}},0)}else if(s==="CHANNEL_ERROR"||s==="TIMED_OUT"||s==="CLOSED"){ready=false}});
+    ch.subscribe(s=>{if(s==="SUBSCRIBED"){ready=true;if(last)doTrack();if(hlast)sendHost(true);else ch.send({type:"broadcast",event:"hi",payload:{}}).catch(()=>{});if(!done){done=true;clearTimeout(to);res(api)}if(typeof render==="function")setTimeout(()=>{try{render()}catch(e){}},0)}else if(s==="CHANNEL_ERROR"||s==="TIMED_OUT"||s==="CLOSED"){ready=false}});
   });
 }
 const VIVOS=["Rafaela","Prata","Maria","Eike","Clarice","Dinah","Kauan"];
@@ -306,7 +314,7 @@ function hostPresence(){
   const c=cats()[S.cur];
   const st={question:"q",reveal:"rev",final:"end",finalF:"end"}[S.screen]||"lobby";
   const left=deadline?Math.max(0,Math.ceil((deadline-Date.now())/1000)):null;
-  r.presence({r:"h",pin:S.pin,st,i:S.cur,d:c?c.div:null,q:st==="q"&&c?c.q.slice(0,300):null,n:st==="q"&&c?pool(c.div).map(x=>x.slice(0,40)):null,left:st==="q"?left:null,tot:S.cfg.dur,ppl:S.cfg.vivos.map(x=>x.slice(0,40))}).catch(()=>{});
+  r.host({r:"h",pin:S.pin,st,i:S.cur,d:c?c.div:null,q:st==="q"&&c?c.q.slice(0,300):null,n:st==="q"&&c?pool(c.div).map(x=>x.slice(0,40)):null,left:st==="q"?left:null,tot:S.cfg.dur,ppl:S.cfg.vivos.map(x=>x.slice(0,40))});
 }
 function go(screen){S.screen=screen;S._revealed=false;save();window.scrollTo(0,0);render()}
 function startCat(i){
@@ -447,7 +455,7 @@ function boot(){
   render();
   if(isPlayer()){const hp=hashPin();if(hp)connectPlayer(hp);else if(P.was&&P.wasPin)connectPlayer(P.wasPin)}
   else if(S.screen!=="home")openRoom(S.pin).then(()=>render());
-  setInterval(()=>{if(!isPlayer()&&S.screen!=="question")hostPresence()},15000);
+
 }
 boot();
 }
