@@ -14,12 +14,17 @@ function makeRoom(name){
     ch.on("presence",{event:"sync"},emit);
     ch.on("broadcast",{event:"h"},m=>{if(m&&m.payload&&m.payload.r==="h"){hostMsg=m.payload;hostAt=Date.now();emit()}});
     ch.on("broadcast",{event:"hi"},()=>{if(hlast&&ready)sendHost(true)});
+    let onVote=null,onAck=null;
+    ch.on("broadcast",{event:"v"},m=>{if(onVote&&m&&m.payload)onVote(m.payload)});
+    ch.on("broadcast",{event:"ack"},m=>{if(onAck&&m&&m.payload)onAck(m.payload)});
     const sendHost=(force)=>{if(!hlast||!ready)return;const now=Date.now();if(!force&&now-hsentAt<150)return;hsentAt=now;ch.send({type:"broadcast",event:"h",payload:hlast.p}).catch(()=>{})};
     const doTrack=()=>{trackTimer=null;if(!last||!ready)return;lastTrack=Date.now();ch.track({p:last.p,t:last.t}).catch(()=>{})};
     const api={name,ok:()=>ready,
       presence:async o=>{const j=JSON.stringify(o);if(last&&last.j===j)return;last={p:o,t:Date.now(),j};if(!ready||trackTimer)return;const wait=Math.max(0,1500-(Date.now()-lastTrack));if(wait)trackTimer=setTimeout(doTrack,wait);else doTrack()},
       host:o=>{const j=JSON.stringify(o);if(hlast&&hlast.j===j&&Date.now()-hsentAt<4000)return;hlast={p:o,j};sendHost(true)},
-      onPeers:(f)=>{cb=f;emit()},leave:async()=>{ready=false;clearTimeout(trackTimer);try{await ch.untrack()}catch(e){}try{await sb.removeChannel(ch)}catch(e){}}};
+      onPeers:(f)=>{cb=f;emit()},
+      send:(ev,p)=>{if(ready)ch.send({type:"broadcast",event:ev,payload:p}).catch(()=>{})},
+      onVote:f=>{onVote=f},onAck:f=>{onAck=f},leave:async()=>{ready=false;clearTimeout(trackTimer);try{await ch.untrack()}catch(e){}try{await sb.removeChannel(ch)}catch(e){}}};
     setInterval(()=>{if(hlast&&ready)sendHost(true);if(hostMsg&&Date.now()-hostAt>20000){hostMsg=null;emit()}},3000);
     const to=setTimeout(()=>{if(!done){done=true;rej(new Error("timeout"))}},12000);
     ch.subscribe(s=>{if(s==="SUBSCRIBED"){ready=true;if(last)doTrack();if(hlast)sendHost(true);else ch.send({type:"broadcast",event:"hi",payload:{}}).catch(()=>{});if(!done){done=true;clearTimeout(to);res(api)}if(typeof render==="function")setTimeout(()=>{try{render()}catch(e){}},0)}else if(s==="CHANNEL_ERROR"||s==="TIMED_OUT"||s==="CLOSED"){ready=false}});
@@ -30,15 +35,9 @@ const FAL=["Alan","Vivi","Dimitri","Débora","Guilherme","Gabriel"];
 const QV=["Quem mais tomou no cu esse ano?","Quem teve a vida amorosa mais complicada?","Quem mais passou vergonha?","Quem mais escutou música esse ano?","Quem mais gastou dinheiro com besteira?","Quem teve mais sorte esse ano?","Quem teve o maior plot twist?","Quem mais viveu de rolê?","Quem mais se ausentou nos rolês?","Quem mais arrumou confusão?","Quem foi o maior emocionado desse ano?","Quem foi o maior fofoqueiro?","Quem tem as melhores histórias pra contar desse ano?","Quem merece o prêmio de Consolação?","Quem mais mobilizou o grupo?","Quem veste os melhores looks?","Quem propõe os melhores rolês?","Quem faz as melhores bebidas?","Quem gera mais entretenimento pro grupo?","Quem é o mais biscoiteiro(a)?","Quem é o mais fotogênico?","Quem é o mais performático?","Quem mais vai embora do rolê?","Quem se esforça mais pra ir ao rolê?"];
 const QF=["Quem faz mais falta no grupo?","Quem saiu do grupo do jeito mais dramático?","Quem a gente mais quer de volta?"];
 const TROPHY=`<svg viewBox="0 0 160 190" aria-hidden="true"><g stroke="#3b1f17" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M40 52 C10 52 10 92 46 96" fill="none" stroke-width="9"/><path d="M40 52 C10 52 10 92 46 96" fill="none" stroke="#ffd23f" stroke-width="4"/><path d="M120 52 C150 52 150 92 114 96" fill="none" stroke-width="9"/><path d="M120 52 C150 52 150 92 114 96" fill="none" stroke="#ffd23f" stroke-width="4"/><path d="M36 40 H124 C124 92 106 118 80 120 C54 118 36 92 36 40Z" fill="#ffd23f"/><path d="M52 52 C52 80 60 98 72 106" fill="none" stroke="#fff3b0" stroke-width="6"/><path d="M70 120 H90 L94 146 H66Z" fill="#f2b81e"/><rect x="46" y="146" width="68" height="22" rx="6" fill="#e2283b"/><rect x="38" y="166" width="84" height="14" rx="5" fill="#fff8ef"/><path d="M38 42 C44 10 92 -2 122 26 L130 40 Z" fill="#e2283b"/><path d="M32 46 C60 34 100 34 128 46 L126 34 C100 24 60 24 34 34Z" fill="#fff8ef"/><circle cx="136" cy="30" r="10" fill="#fff8ef"/><path d="M80 66 l5 10 11 1 -8 8 2 11 -10 -6 -10 6 2 -11 -8 -8 11 -1z" fill="#fff8ef"/></g></svg>`;
-const AV=[
-{n:"Papai Noel",s:'<path d="M12 26c0 12 6 18 12 18s12-6 12-18c-3 4-7 5-12 5s-9-1-12-5z" fill="#fff"/><circle cx="24" cy="25" r="10" fill="#f3c9a8"/><path d="M13 27c0 9 5 14 11 14s11-5 11-14c-3 3-7 4-11 4s-8-1-11-4z" fill="#fff"/><path d="M18 31c3-2 5-2 6 0 1-2 3-2 6 0-2 2-4 2-6 1-2 1-4 1-6-1z" fill="#f4efe9"/><circle cx="20" cy="24" r="1.4" fill="#3b1f17"/><circle cx="28" cy="24" r="1.4" fill="#3b1f17"/><circle cx="24" cy="28" r="1.8" fill="#e58a7a"/><path d="M12 20c2-9 8-14 16-13 5 1 8 5 9 10l-25 3z" fill="#d42f3d"/><rect x="11" y="18" width="26" height="5" rx="2.5" fill="#fff"/><circle cx="37" cy="16" r="3" fill="#fff"/>'},
-{n:"Mamãe Noel",s:'<circle cx="13" cy="23" r="5" fill="#eee"/><circle cx="35" cy="23" r="5" fill="#eee"/><circle cx="24" cy="26" r="11" fill="#f3c9a8"/><path d="M13 24c0-8 5-12 11-12s11 4 11 12c-3-4-7-6-11-6s-8 2-11 6z" fill="#eee"/><path d="M15 16c2-6 6-8 9-8s7 2 9 8z" fill="#d42f3d"/><rect x="14" y="15" width="20" height="3.5" rx="1.7" fill="#fff"/><circle cx="20" cy="26" r="3" fill="none" stroke="#3b1f17" stroke-width="1.2"/><circle cx="28" cy="26" r="3" fill="none" stroke="#3b1f17" stroke-width="1.2"/><path d="M23 26h2" stroke="#3b1f17" stroke-width="1.2"/><circle cx="20" cy="26" r="1" fill="#3b1f17"/><circle cx="28" cy="26" r="1" fill="#3b1f17"/><circle cx="17" cy="31" r="2" fill="#f2a0a0" opacity=".7"/><circle cx="31" cy="31" r="2" fill="#f2a0a0" opacity=".7"/><path d="M21 32q3 2 6 0" stroke="#3b1f17" fill="none" stroke-width="1.2" stroke-linecap="round"/>'},
-{n:"Rena",s:'<path d="M17 17c-4-4-6-8-5-12M14 11c-3 0-5-1-6-3M31 17c4-4 6-8 5-12M34 11c3 0 5-1 6-3" stroke="#7a4a2a" stroke-width="2.2" fill="none" stroke-linecap="round"/><ellipse cx="13" cy="22" rx="4.5" ry="2.5" fill="#a0673f" transform="rotate(-25 13 22)"/><ellipse cx="35" cy="22" rx="4.5" ry="2.5" fill="#a0673f" transform="rotate(25 35 22)"/><ellipse cx="24" cy="27" rx="10" ry="12" fill="#a0673f"/><ellipse cx="24" cy="34" rx="7" ry="5" fill="#d9b48f"/><circle cx="20" cy="24" r="1.5" fill="#2a1a10"/><circle cx="28" cy="24" r="1.5" fill="#2a1a10"/><circle cx="24" cy="31" r="3.2" fill="#e2283b"/><circle cx="23" cy="30" r="1" fill="#fff" opacity=".7"/>'},
-{n:"Duende",s:'<path d="M14 27l-6-5 7-1z M34 27l6-5-7-1z" fill="#f3c9a8"/><circle cx="24" cy="27" r="10.5" fill="#f3c9a8"/><path d="M12 22c4-10 10-15 22-18-4 5-5 11-3 18z" fill="#3f8a4a"/><rect x="11" y="20" width="25" height="4.5" rx="2" fill="#e2283b"/><circle cx="34" cy="4" r="2.6" fill="#f2c76b"/><circle cx="20" cy="27" r="1.4" fill="#3b1f17"/><circle cx="28" cy="27" r="1.4" fill="#3b1f17"/><circle cx="17" cy="31" r="2" fill="#f2a0a0" opacity=".7"/><circle cx="31" cy="31" r="2" fill="#f2a0a0" opacity=".7"/><path d="M20 32q4 3 8 0" stroke="#3b1f17" fill="none" stroke-width="1.3" stroke-linecap="round"/>'},
-{n:"Boneco de neve",s:'<circle cx="24" cy="29" r="12" fill="#fff"/><rect x="14" y="16" width="20" height="3" rx="1.5" fill="#222"/><rect x="17.5" y="5" width="13" height="12" rx="1.5" fill="#222"/><rect x="17.5" y="12" width="13" height="2.6" fill="#d42f3d"/><circle cx="20" cy="26" r="1.6" fill="#222"/><circle cx="28" cy="26" r="1.6" fill="#222"/><path d="M24 29l9 2-9 2z" fill="#f08a24"/><g fill="#222"><circle cx="19" cy="35" r="1"/><circle cx="22" cy="36.5" r="1"/><circle cx="26" cy="36.5" r="1"/><circle cx="29" cy="35" r="1"/></g>'},
-{n:"Biscoito",s:'<circle cx="24" cy="25" r="12" fill="#c27a3e"/><path d="M15 25a9 9 0 0 1 18 0" fill="none" stroke="#fff" stroke-width="1.4" stroke-dasharray="2 2"/><circle cx="20" cy="23" r="1.9" fill="#fff"/><circle cx="28" cy="23" r="1.9" fill="#fff"/><circle cx="20" cy="23" r=".9" fill="#3b1f17"/><circle cx="28" cy="23" r=".9" fill="#3b1f17"/><path d="M19 29q5 4 10 0" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="16" cy="28" r="1.6" fill="#e2283b"/><circle cx="32" cy="28" r="1.6" fill="#e2283b"/><path d="M18 40l6-3.5 6 3.5-6 3.5z" fill="#e2283b"/><circle cx="24" cy="40" r="1.5" fill="#f2c76b"/>'}];
+const AV=[{n:"Papai Noel",f:"papai"},{n:"Mamãe Noel",f:"mamae"},{n:"Rena",f:"rena"},{n:"Boneco de neve",f:"boneco"},{n:"Gatinho na meia",f:"gato"}];
 const COLS=["#c0394f","#ecb8bb","#7f8f48","#e8c477","#86a9d1","#b49ad0"];
-const avHTML=(a,c,cls="")=>{a=Number.isInteger(a)&&AV[a]?a:0;c=Number.isInteger(c)&&COLS[c]?c:0;return `<span class="av ${cls}" style="--c:${COLS[c]}"><svg viewBox="0 0 48 48" aria-hidden="true">${AV[a].s}</svg></span>`};
+const avHTML=(a,c,cls="")=>{a=Number.isInteger(a)&&AV[a]?a:0;c=Number.isInteger(c)&&COLS[c]?c:0;return `<span class="av ${cls}" style="--c:${COLS[c]}"><img src="img/${AV[a].f}.png" alt="${esc(AV[a].n)}" draggable="false"></span>`};
 const avFor=n=>{const x=S.avs&&S.avs[n];return x?avHTML(x.a,x.c,"sm"):""};
 const KEY="boomgarins-live-v2",PKEY="boomgarins-player-v2";
 const $=id=>document.getElementById(id);
@@ -230,7 +229,7 @@ function vPlayer(){
     if(P.draft&&!taken.has(P.draft))return `<div class="phone"><div class="big">Oi, ${esc(P.draft)}!</div>
       <p class="sub">Escolha seu ícone e sua cor.</p>
       <div class="avprev">${avHTML(P.av,P.co,"lg")}</div>
-      <div class="avgrid">${AV.map((v,i)=>`<button class="avpick${i===P.av?" on":""}" data-av="${i}" aria-label="${esc(v.n)}" aria-pressed="${i===P.av}">${avHTML(i,P.co)}<small>${esc(v.n)}</small></button>`).join("")}</div>
+      <div class="avgrid">${AV.map((v,i)=>`<button class="avpick${i===P.av?" on":""}" data-av="${i}" aria-label="${esc(v.n)}" aria-pressed="${i===P.av}">${avHTML(i,P.co)}</button>`).join("")}</div>
       <div class="cogrid">${COLS.map((c,i)=>`<button class="copick${i===P.co?" on":""}" data-co="${i}" style="--c:${c}" aria-label="Cor ${i+1}" aria-pressed="${i===P.co}"></button>`).join("")}</div>
       <p class="err">${esc(joinErr)}</p>
       <div class="row"><button class="b-grn" id="enter" style="font-size:18px">Entrar como ${esc(P.draft)}</button><button class="b-blue" id="backName">Trocar nome</button></div></div>`;
@@ -247,7 +246,7 @@ function vPlayer(){
     return `<div class="phone">
       <div class="qhead"><div class="timer" id="timer" style="--p:${Math.max(0,Math.min(100,(hp.left||0)/(hp.tot||1)*100))}"><b id="tnum">${hp.left??""}</b></div></div>
       <div class="big">${esc(hp.q)}</div>
-      <p class="sub">${sent?"Voto enviado. Dá para trocar até o tempo acabar.":"Toque em ordem: 1º, 2º e 3º lugar."}</p>
+      <p class="sub">${sent?(ackFor===hp.i?"Voto recebido pelo telão! Dá para trocar até o tempo acabar.":"Enviando seu voto…"):"Toque em ordem: 1º, 2º e 3º lugar."}</p>
       ${tilesHTML(names,pick,true)}
       <div class="row"><button class="b-grn" id="send" ${pick.length===need?"":"disabled"} style="font-size:18px">${sent?"Trocar voto":"Enviar voto"}</button></div>
     </div>`;
@@ -336,7 +335,22 @@ async function openRoom(pin){
       if(/sala_ocupada/.test(error.message)){pin=S.pin=String(1000+Math.floor(Math.random()*9000));save();continue}
       break}
   }
-  try{room=await lobbyRoom.join("boom-"+pin);room.onPeers(onPeers);return room}catch(e){room=null;return null}
+  try{room=await lobbyRoom.join("boom-"+pin);room.onPeers(onPeers);room.onVote(gotVote);room.onAck(gotAck);return room}catch(e){room=null;return null}
+}
+function gotVote(v){
+  if(isPlayer()||!v||v.pin!==S.pin||typeof v.nick!=="string"||!Array.isArray(v.k))return;
+  const nick=v.nick.slice(0,40);
+  if(S.screen!=="question"||v.c!==S.cur){if(room)room.send("ack",{nick,c:v.c,late:true});return}
+  const n=pool(cats()[S.cur].div).length,k=v.k.filter(x=>Number.isInteger(x)&&x>=0&&x<n);
+  if(k.length!==Math.min(3,n)||new Set(k).size!==k.length)return;
+  const m=S.live[S.cur]=S.live[S.cur]||{};m[nick]=k;save();
+  if(room)room.send("ack",{nick,c:v.c});
+  updateStatus();
+}
+let voteRetry=null,ackFor=null;
+function gotAck(a){
+  if(!isPlayer()||!a||a.nick!==P.nick)return;
+  if(sentFor===a.c){clearInterval(voteRetry);voteRetry=null;ackFor=a.late?"late":a.c;render()}
 }
 function onPeers(ch){
   peers=ch.peers.filter(p=>p.kind==="viewer");
@@ -344,7 +358,7 @@ function onPeers(ch){
   if(isPlayer()){
     const h=hostPeer();
     if(h&&joinTimer){clearTimeout(joinTimer);joinTimer=null}
-    if(h&&h.presence.i!==S._pi){S._pi=h.presence.i;pick=[];sentFor=null}
+    if(h&&h.presence.i!==S._pi){S._pi=h.presence.i;pick=[];sentFor=null;ackFor=null;clearInterval(voteRetry);voteRetry=null}
     const key=h?h.presence.st+"|"+h.presence.i:"none";
     if(!P.joined){S._pk=null;render();return}
     if(key===S._pk&&h&&h.presence.st==="q"){const n=$("tnum"),t=$("timer");if(n)n.textContent=h.presence.left??"";if(t){t.style.setProperty("--p",Math.max(0,(h.presence.left||0)/(h.presence.tot||1)*100));t.classList.toggle("low",(h.presence.left||0)<=5)}return}
@@ -397,7 +411,7 @@ $("app").addEventListener("click",async e=>{
     if(b.dataset.co!==undefined){P.co=+b.dataset.co;save();render();return}
     if(id==="backName"){P.draft="";render();return}
     if(id==="enter"){claim(P.draft);return}
-    if(id==="send"&&room){const h=hostPeer();if(!h)return;room.presence({r:"p",pin:P.pin,nick:P.nick,av:P.av,co:P.co,c:h.presence.i,k:pick.slice()}).catch(()=>{});sentFor=h.presence.i;render();return}
+    if(id==="send"&&room){const h=hostPeer();if(!h)return;const v={pin:P.pin,nick:P.nick,c:h.presence.i,k:pick.slice()};sentFor=v.c;ackFor=null;room.send("v",v);clearInterval(voteRetry);let tries=0;voteRetry=setInterval(()=>{if(++tries>15||!room){clearInterval(voteRetry);voteRetry=null;return}room.send("v",v)},2000);room.presence({r:"p",pin:P.pin,nick:P.nick,av:P.av,co:P.co,c:v.c,k:v.k}).catch(()=>{});render();return}
     if(id==="toHome"){history.replaceState(null,"",location.pathname);joinErr="";render();return}
     if(id==="leave"){P.joined=false;P.was=false;try{if(room)await room.leave()}catch(err){}room=null;save();if(hashPin())history.replaceState(null,"","#jogar");render()}
     return;
