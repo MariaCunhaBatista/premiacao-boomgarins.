@@ -114,6 +114,7 @@ function vLobby(){
       <div class="row">
         <button class="b-grn" id="start" style="font-size:18px;padding:14px 34px">${nd?"Continuar":"Começar"}</button>
       </div>
+      <div class="row"><button class="ghostlink" id="newRoom">${newArm?"Toque de novo: apaga o progresso e cria outro código":"Nova sala (trocar o código)"}</button></div>
     </div>
   </div>`;
 }
@@ -203,7 +204,7 @@ function vSetup(){
 }
 
 /* ---------- local vote overlay ---------- */
-let ov=null;
+let ov=null,newArm=false;
 function drawOv(){
   const el=$("ov");if(!ov){el.innerHTML="";return}
   const c=cats()[S.cur],names=pool(c.div),need=Math.min(3,names.length);
@@ -452,6 +453,15 @@ $("app").addEventListener("click",async e=>{
   }
   if(id==="asPlayer"){location.hash="#jogar";return}
   if(b.dataset.kick!==undefined){const n=b.dataset.kick;b.disabled=true;await sb.rpc("host_kick",{p_pin:S.pin,p_token:S.htok,p_name:n});b.textContent=n+" liberado";return}
+  if(id==="newRoom"){
+    const nd=Object.keys(S.done).length;
+    if(nd&&!newArm){newArm=true;render();setTimeout(()=>{newArm=false;if(S.screen==="lobby")render()},4000);return}
+    newArm=false;
+    if(sb&&S.htok&&S.pin)sb.rpc("host_clear",{p_pin:S.pin,p_token:S.htok,p_cat:null}).then(()=>{},()=>{});
+    try{if(room)await room.leave()}catch(err){}room=null;SEEN.clear();peers=[];
+    S.votes={};S.live={};S.done={};S.cur=0;S.avs={};S.htok=uuid();
+    let p;do{p=String(1000+Math.floor(Math.random()*9000))}while(p===S.pin);S.pin=p;
+    save();render();await openRoom(S.pin);render();return}
   if(id==="openLobby"){if(!S.pin)S.pin=String(1000+Math.floor(Math.random()*9000));save();go("lobby");if(!room)await openRoom(S.pin);render();return}
   if(id==="demo"){const n=pool("v").length;const v=[];for(let j=0;j<7;j++){const a=[...Array(n).keys()].sort(()=>Math.random()-.5);v.push(a.slice(0,Math.min(3,n)))}DEMO={i:0,v,prevCur:S.cur};S.cur=0;S.screen="reveal";S._revealed=false;window.scrollTo(0,0);render();return}
   if(id==="endDemo"){S.cur=DEMO.prevCur;DEMO=null;go("setup");return}
