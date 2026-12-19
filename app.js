@@ -151,16 +151,14 @@ function vQuestion(){
 }
 const statusText=(n,t)=>t?`${n} de ${t} ${t===1?"pessoa votou":"pessoas votaram"}`:"Esperando os votos";
 function vReveal(){
-  const c=cats()[S.cur],t=tally(S.cur),top=t.slice(0,3),rest=t.slice(3),nv=allVotes(S.cur).length;
-  const col=(r,cls,num)=>r&&r.p?`<div class="pcol ${cls}" id="${cls}">${c.div==="v"?avFor(r.n):""}<div class="pname">${esc(r.n)}</div><div class="ppts">${r.p} ${r.p===1?"ponto":"pontos"}</div><div class="pbar">${num}</div></div>`:`<div class="pcol ${cls}" id="${cls}"></div>`;
+  const c=cats()[S.cur],t=tally(S.cur),nv=allVotes(S.cur).length;
   const max=Math.max(1,...t.map(x=>x.p)),last=S.cur+1>=cats().length;
   if(!nv)return `<div class="center"><div class="big">${esc(c.q)}</div><p class="sub">Ninguém votou nessa.</p><div class="row"><button class="b-blue" id="again">Abrir a votação de novo</button><button class="b-grn" id="next">${last?"Ver o grande final":"Próxima pergunta"}</button></div></div>`;
   return `<div class="center">
     <div class="big" style="font-size:clamp(26px,3.6vw,42px)">${esc(c.q)}</div>
-    <p class="eyebrow" id="drum">E o prêmio vai para…</p>
-    <div class="podium">${col(top[1],"p2","2")}${col(top[0],"p1","1")}${col(top[2],"p3","3")}</div>
-    <div class="rest" id="rest" style="opacity:0;transition:opacity .6s">${t.map((r,j)=>{const nv=r.m[0]+r.m[1]+r.m[2];return `<div class="lrow"><span>${j+1}º</span><div>${esc(r.n)}<div class="bar" style="width:${r.p/max*100}%"></div></div><b class="vcount">${nv}<small>${nv===1?"voto":"votos"}</small></b></div>`}).join("")}
-      <p class="note">${nv} ${nv===1?"pessoa votou":"pessoas votaram"}</p></div>
+    <p class="eyebrow" id="drum">${c.div==="f"?"Que descanse em paz.":"Resultado da votação"}</p>
+    <div class="chart" id="chart">${t.map((r,j)=>{const n=r.m[0]+r.m[1]+r.m[2];return `<div class="crow r${j+1}" style="--d:${j*.18}s"><span class="orn">${j+1}º</span><div class="cmain"><div class="cname">${c.div==="v"?avFor(r.n):""}<span>${esc(r.n)}</span></div><div class="ctrack"><i class="cbar" data-w="${r.p/max*100}"></i></div></div><b class="vcount">${n}<small>${n===1?"voto":"votos"}</small></b></div>`}).join("")}</div>
+    <p class="note">${nv} ${nv===1?"pessoa votou":"pessoas votaram"}</p>
     <div class="row">${DEMO?`<button class="b-grn" id="endDemo">Sair do exemplo</button>`:`<button class="b-blue" id="toBoard">Placar geral</button><button class="b-grn" id="next" style="font-size:18px">${last?"Ver o grande final":"Próxima pergunta"}</button>`}</div>
   </div>`;
 }
@@ -174,22 +172,24 @@ function vBoard(){
   <div class="row"><button class="b-grn" id="back">Voltar</button></div>`;
 }
 function finalPod(div){
-  const t=totals(div).filter(r=>r.p>0).slice(0,3);
-  const col=(r,cls,num)=>r?`<div class="pcol show ${cls}">${div==="v"?avFor(r.n):""}<div class="pname">${esc(r.n)}</div><div class="ppts">${r.p} ${r.p===1?"ponto":"pontos"}</div><div class="pbar">${num}</div></div>`:`<div class="pcol show ${cls}"></div>`;
+  const t=totals(div).filter(r=>r.p>0).slice(0,3),sh=S._revealed||reduce()?" show":"";
+  const col=(r,cls,num)=>r?`<div class="pcol${sh} ${cls}" id="f${cls}">${div==="v"?avFor(r.n):""}<div class="pname">${esc(r.n)}</div><div class="ppts">${r.p} ${r.p===1?"ponto":"pontos"}</div><div class="pbar">${num}</div></div>`:`<div class="pcol${sh} ${cls}" id="f${cls}"></div>`;
   return t.length?`<div class="podium">${col(t[1],"p2","2")}${col(t[0],"p1","1")}${col(t[2],"p3","3")}</div>`:`<p class="sub" style="margin:50px 0">Nenhuma categoria revelada ainda.</p>`;
 }
+const DIM=()=>S._revealed||reduce()?"":`<div class="dimmer" id="dim"></div>`;
 function vFinal(){
   const hasF=S.cfg.qf.length>0;
-  return `<div class="center"><div class="trophy ftro">${TROPHY}</div>
-  <div class="hero" style="font-size:clamp(40px,6vw,76px)">Os melhores do ano</div>
+  return `<div class="center finale">${DIM()}<div class="trophy ftro">${TROPHY}</div>
+  <div class="hero ftitle" style="font-size:clamp(40px,6vw,76px)">Os melhores do ano</div>
   ${finalPod("v")}
-  <div class="row">${hasF?`<button class="b-grn" id="toFinalF">Ver o pódio dos falecidos</button>`:""}<button class="b-blue" id="toBoard">Ver o placar completo</button></div></div>`;
+  <div class="row">${hasF?`<button class="b-blue" id="toFinalF">Voltar pros falecidos</button>`:""}<button class="b-blue" id="toBoard">Ver o placar completo</button></div></div>`;
 }
+const WEB=c=>`<svg class="web ${c}" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#d6d6db" stroke-width="1.2" stroke-linecap="round" opacity=".75"><path d="M0 0L200 70M0 0L170 140M0 0L120 190M0 0L60 200M0 0L200 20"/><path d="M40 14Q34 30 36 42Q24 46 14 58Q4 50 0 40"/><path d="M80 28Q70 56 72 84Q50 92 30 116Q12 98 0 80"/><path d="M122 43Q108 82 110 126Q78 140 46 172Q22 146 0 122"/><path d="M164 58Q148 108 150 166Q104 186 60 200"/><path d="M200 34Q190 50 196 70"/></g><g transform="translate(110 126)"><path d="M0 -126V-8" stroke="#d6d6db" stroke-width="1"/><ellipse cx="0" cy="0" rx="6" ry="8" fill="#0d0d10" stroke="#d6d6db" stroke-width="1.2"/><circle cx="0" cy="-9" r="4" fill="#0d0d10" stroke="#d6d6db" stroke-width="1.2"/><g stroke="#d6d6db" stroke-width="1.2" fill="none" stroke-linecap="round"><path d="M-5 -3q-8 -6 -12 0M-5 1q-9 -2 -13 6M-5 4q-7 3 -9 11M5 -3q8 -6 12 0M5 1q9 -2 13 6M5 4q7 3 9 11"/></g></g></svg>`;
 function vFinalF(){
-  return `<div class="center finf"><svg class="web wl" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#d6d6db" stroke-width="1.2" stroke-linecap="round" opacity=".75"><path d="M0 0L200 70M0 0L170 140M0 0L120 190M0 0L60 200M0 0L200 20"/><path d="M40 14Q34 30 36 42Q24 46 14 58Q4 50 0 40"/><path d="M80 28Q70 56 72 84Q50 92 30 116Q12 98 0 80"/><path d="M122 43Q108 82 110 126Q78 140 46 172Q22 146 0 122"/><path d="M164 58Q148 108 150 166Q104 186 60 200"/><path d="M200 34Q190 50 196 70"/></g><g transform="translate(110 126)"><path d="M0 -126V-8" stroke="#d6d6db" stroke-width="1"/><ellipse cx="0" cy="0" rx="6" ry="8" fill="#0d0d10" stroke="#d6d6db" stroke-width="1.2"/><circle cx="0" cy="-9" r="4" fill="#0d0d10" stroke="#d6d6db" stroke-width="1.2"/><g stroke="#d6d6db" stroke-width="1.2" fill="none" stroke-linecap="round"><path d="M-5 -3q-8 -6 -12 0M-5 1q-9 -2 -13 6M-5 4q-7 3 -9 11M5 -3q8 -6 12 0M5 1q9 -2 13 6M5 4q7 3 9 11"/></g></g></svg> <svg class="web wr" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#d6d6db" stroke-width="1.2" stroke-linecap="round" opacity=".75"><path d="M0 0L200 70M0 0L170 140M0 0L120 190M0 0L60 200M0 0L200 20"/><path d="M40 14Q34 30 36 42Q24 46 14 58Q4 50 0 40"/><path d="M80 28Q70 56 72 84Q50 92 30 116Q12 98 0 80"/><path d="M122 43Q108 82 110 126Q78 140 46 172Q22 146 0 122"/><path d="M164 58Q148 108 150 166Q104 186 60 200"/><path d="M200 34Q190 50 196 70"/></g><g transform="translate(110 126)"><path d="M0 -126V-8" stroke="#d6d6db" stroke-width="1"/><ellipse cx="0" cy="0" rx="6" ry="8" fill="#0d0d10" stroke="#d6d6db" stroke-width="1.2"/><circle cx="0" cy="-9" r="4" fill="#0d0d10" stroke="#d6d6db" stroke-width="1.2"/><g stroke="#d6d6db" stroke-width="1.2" fill="none" stroke-linecap="round"><path d="M-5 -3q-8 -6 -12 0M-5 1q-9 -2 -13 6M-5 4q-7 3 -9 11M5 -3q8 -6 12 0M5 1q9 -2 13 6M5 4q7 3 9 11"/></g></g></svg>
-  <div class="hero" style="font-size:clamp(40px,6vw,76px)">Os falecidos do ano</div>
+  return `<div class="center finf finale">${DIM()}${WEB("wl")} ${WEB("wr")}<div class="trophy ftro">${TROPHY}</div>
+  <div class="hero ftitle" style="font-size:clamp(40px,6vw,76px)">Os falecidos do ano</div>
   ${finalPod("f")}
-  <div class="row"><button class="b-blue" id="toFinal">Voltar pros vivos</button><button class="b-blue" id="toBoard">Ver o placar completo</button></div></div>`;
+  <div class="row"><button class="b-grn" id="toFinal">Ver o pódio dos vivos</button><button class="b-blue" id="toBoard">Ver o placar completo</button></div></div>`;
 }
 function vSetup(){
   return `<div class="card">
@@ -277,7 +277,10 @@ function setDead(){
   document.body.classList.toggle("dead",d);
   const ms=$("mSun"),mm=$("mMoon");if(ms){ms.classList.toggle("on",!d);mm.classList.toggle("on",d);ms.setAttribute("aria-pressed",!d);mm.setAttribute("aria-pressed",d)}
 }
+let animUntil=0,animScr="";
 function render(){
+  if(!isPlayer()&&animUntil>Date.now()&&animScr===S.screen){hostPresence();return}
+  animUntil=0;
   revealTimers.forEach(clearTimeout);revealTimers=[];
   setDead();
   document.querySelector("header").style.display=isPlayer()?"none":"";
@@ -287,14 +290,23 @@ function render(){
   app.innerHTML=v();
   if(S.screen==="question")runTimer();
   if(S.screen==="reveal")animateReveal();
+  if(S.screen==="final"||S.screen==="finalF")animateFinale();
   if(S.screen==="count"&&!cTimer)runCount();
   hostPresence();
 }
 function animateReveal(){
-  const showAll=()=>{["p1","p2","p3"].forEach(id=>$(id)?.classList.add("show"));const r=$("rest");if(r)r.style.opacity=1};
-  if(S._revealed||reduce()){showAll();S._revealed=true;return}
-  const show=(id,ms,cb)=>revealTimers.push(setTimeout(()=>{$(id)?.classList.add("show");cb&&cb()},ms));
-  show("p3",900);show("p2",2300);show("p1",4000,()=>{confetti();const r=$("rest");if(r)r.style.opacity=1;const d=$("drum");if(d)d.textContent=cats()[S.cur].div==="f"?"Que descanse em paz.":"Parabéns!"});
+  const bars=[...document.querySelectorAll(".cbar")];
+  const fill=()=>bars.forEach(b=>b.style.width=b.dataset.w+"%");
+  if(S._revealed||reduce()){document.getElementById("chart")?.classList.add("in");fill();S._revealed=true;return}
+  animUntil=Date.now()+2200;animScr=S.screen;
+  requestAnimationFrame(()=>{document.getElementById("chart")?.classList.add("in");revealTimers.push(setTimeout(fill,350));revealTimers.push(setTimeout(()=>confetti(cats()[S.cur].div==="f"?40:90),1600))});
+  S._revealed=true;
+}
+function animateFinale(){
+  const ids=["fp3","fp2","fp1"];
+  if(S._revealed||reduce()){ids.forEach(i=>$(i)?.classList.add("show"));$("dim")?.remove();S._revealed=true;return}
+  animUntil=Date.now()+6800;animScr=S.screen;
+  [3400,4700,6200].forEach((ms,k)=>revealTimers.push(setTimeout(()=>{$(ids[k])?.classList.add("show");if(k===2)confetti(S.screen==="finalF"?60:160)},ms)));
   S._revealed=true;
 }
 function updateStatus(){
@@ -352,7 +364,7 @@ function pollVotes(){
 }
 function go(screen){const prev=S.screen;S.screen=screen;S._revealed=false;save();window.scrollTo(0,0);if(screen==="question"||prev==="question")dbState();render();if(screen==="question")pollVotes()}
 function startCat(i){
-  const cs=cats();if(i>=cs.length){go("final");return}
+  const cs=cats();if(i>=cs.length){go(S.cfg.qf.length?"finalF":"final");return}
   S.cur=i;deadline=0;lastLeft=-1;
   if(cs[i].div==="f"&&(i===0||cs[i-1].div!=="f")&&S.screen!=="introF"){go("introF");return}
   go("question");

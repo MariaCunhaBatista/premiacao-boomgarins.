@@ -61,3 +61,45 @@ body.dead .b-grn{background:#e8e4da;color:#0b0b0d}
 
 .chips .chip:not(.kick){background:none!important;border:0!important;box-shadow:none!important;padding:0!important;gap:8px;font-weight:700;font-size:17px}
 .chips .chip:not(.kick) .av{width:40px;height:40px}
+
+/* chart */
+.chart{max-width:920px;margin:20px auto 8px;display:grid;gap:12px;text-align:left}
+.crow{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:16px;background:var(--paper);border:2px solid var(--ink);border-radius:20px;padding:12px 18px;box-shadow:0 4px 0 var(--ink);opacity:0;transform:translateY(14px)}
+.chart.in .crow{animation:crin .5s cubic-bezier(.3,1.3,.5,1) var(--d) forwards}
+@keyframes crin{to{opacity:1;transform:none}}
+.orn{position:relative;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:800 17px Georgia,serif;color:#fff4ea;background:radial-gradient(circle at 34% 30%,#ff9aa8 0,#c0283d 45%,#6d1222 100%);box-shadow:inset -3px -4px 0 rgba(0,0,0,.15)}
+.orn::before{content:"";position:absolute;top:-7px;left:50%;width:14px;height:8px;margin-left:-7px;border-radius:3px 3px 1px 1px;background:#d9b45a;border:1.5px solid var(--ink)}
+.r1 .orn{background:radial-gradient(circle at 34% 30%,#fff1b8 0,#e8c477 45%,#a8802b 100%);color:#4a1220}
+.r3 .orn{background:radial-gradient(circle at 34% 30%,#d8e6a8 0,#7f8f48 50%,#45521f 100%)}
+.r1{background:#fff3d6}
+.cmain{display:grid;gap:8px}
+.cname{display:flex;align-items:center;gap:10px;font-weight:700;font-size:clamp(18px,2vw,22px)}
+.cname .av{width:34px;height:34px}
+.ctrack{height:18px;border-radius:99px;background:rgba(74,18,32,.07);overflow:hidden}
+.cbar{display:block;height:100%;width:0;border-radius:99px;background:repeating-linear-gradient(-45deg,#c0283d 0 10px,#fff4ea 10px 20px);transition:width 1.2s cubic-bezier(.3,1.1,.4,1)}
+.r1 .cbar{background:repeating-linear-gradient(-45deg,#d9a93a 0 10px,#fff4ea 10px 20px)}
+.r3 .cbar{background:repeating-linear-gradient(-45deg,#6f7d3c 0 10px,#fff4ea 10px 20px)}
+.crow .vcount{font-size:22px}
+body.dead .crow{background:#141417;border-color:#3a3a40;box-shadow:none;color:#e8e4da}
+body.dead .r1{background:#1d1d22}
+body.dead .orn{background:radial-gradient(circle at 34% 30%,#fff 0,#d9d2e6 45%,#8d7a8f 100%);color:#2a2233}
+body.dead .orn::before{background:#55555c;border-color:#8d8d92}
+body.dead .ctrack{background:#232328}
+body.dead .cbar{background:linear-gradient(90deg,#8d7a8f,#d9d2e6)}
+/* finale */
+.finale{position:relative}
+.finale .ftro{position:relative;z-index:7;margin:6px auto 0;width:max-content}
+.finale .ftro svg{width:clamp(120px,14vw,170px);height:auto;animation:tglow 2.4s ease-in-out infinite}
+.finale .ftro::before{content:"";position:absolute;left:50%;top:50%;width:440px;height:440px;margin:-220px 0 0 -220px;border-radius:50%;background:repeating-conic-gradient(rgba(255,222,130,.45) 0 7deg,transparent 7deg 18deg);-webkit-mask:radial-gradient(circle,#000 15%,transparent 68%);mask:radial-gradient(circle,#000 15%,transparent 68%);animation:spin 16s linear infinite;z-index:-1;pointer-events:none}
+@keyframes tglow{0%,100%{filter:drop-shadow(0 0 8px rgba(255,214,107,.55))}50%{filter:drop-shadow(0 0 30px rgba(255,214,107,1)) brightness(1.08)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.dimmer{position:fixed;inset:0;z-index:6;pointer-events:none;background:radial-gradient(circle at 50% 22%,rgba(255,236,190,.16) 0,rgba(12,6,8,.94) 34%);animation:dimout 1.5s ease 2.6s forwards}
+@keyframes dimout{to{opacity:0;visibility:hidden}}
+.finale:has(.dimmer) .ftro svg{animation:tin 2.6s cubic-bezier(.3,1.2,.5,1),tglow 2.4s ease-in-out 2.6s infinite}
+@keyframes tin{0%{transform:scale(.4) translateY(40px);filter:drop-shadow(0 0 0 rgba(255,214,107,0))}55%{transform:scale(1.35) translateY(30px);filter:drop-shadow(0 0 40px rgba(255,214,107,1)) brightness(1.2)}100%{transform:none;filter:drop-shadow(0 0 14px rgba(255,214,107,.8))}}
+.finale .ftitle{position:relative;z-index:1}
+.finf .ftro svg{filter:grayscale(1) brightness(1.25) drop-shadow(0 0 14px rgba(255,255,255,.7))}
+.finf .ftro::before{background:repeating-conic-gradient(rgba(220,220,235,.35) 0 7deg,transparent 7deg 18deg)}
+@keyframes tglowF{0%,100%{filter:grayscale(1) brightness(1.2) drop-shadow(0 0 8px rgba(255,255,255,.5))}50%{filter:grayscale(1) brightness(1.35) drop-shadow(0 0 30px rgba(255,255,255,1))}}
+.finf .ftro svg,.finf.finale:has(.dimmer) .ftro svg{animation:tglowF 2.4s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.dimmer{display:none}.crow{opacity:1;transform:none}}
