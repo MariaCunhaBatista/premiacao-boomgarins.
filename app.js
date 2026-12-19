@@ -198,7 +198,9 @@ function vFinal(){
   <div class="row"><button class="b-grn" id="toConsol">Prêmio de consolação</button>${hasF?`<button class="b-blue" id="toFinalF">Voltar pros falecidos</button>`:""}<button class="b-blue" id="toBoard">Ver o placar completo</button></div></div>`;
 }
 function vConsol(){
-  return `<div class="center consol">
+  const sus=!(S._revealed||reduce());
+  return `<div class="center consol${sus?" withsus":""}">
+    ${sus?`<div class="sus" id="sus"><div class="spot"></div><p class="s1">E tem mais um prêmio…</p><p class="s2">Um prêmio muito especial…</p><p class="s3">Para alguém que chegou no finalzinho do ano…</p></div><div class="flash"></div>`:""}
     <p class="eyebrow">E tem mais um prêmio…</p>
     <div class="hero" style="font-size:clamp(38px,5.6vw,70px)">Prêmio de consolação</div>
     <div class="medal"><span class="mshine"></span><img src="img/medalha.webp" alt="Medalha de consolação do Michael"></div>
@@ -314,6 +316,7 @@ function render(){
   if(S.screen==="question")runTimer();
   if(S.screen==="reveal")animateReveal();
   if(S.screen==="final"||S.screen==="finalF")animateFinale();
+  if(S.screen==="consol"&&!S._revealed){S._revealed=true;if(!reduce()){animUntil=Date.now()+7600;animScr="consol";revealTimers.push(setTimeout(()=>confetti(200),6000))}else confetti(120)}
   if(S.screen==="count"&&!cTimer)runCount();
   hostPresence();
 }
@@ -509,7 +512,7 @@ $("app").addEventListener("click",async e=>{
   if(id==="next"){startCat(S.cur+1);return}
   if(id==="toFinalF"){go("finalF");return}
   if(id==="toFinal"){go("final");return}
-  if(id==="toConsol"){go("consol");setTimeout(()=>{if(S.screen==="consol")confetti(180)},1500);return}
+  if(id==="toConsol"){go("consol");return}
   if(id==="toBoard"){S._from=S.screen;go("board");return}
   if(id==="back"){const f=S._from&&S._from!=="board"?S._from:"lobby";S.screen=f;S._revealed=true;save();render();return}
   if(id==="saveCfg"){
