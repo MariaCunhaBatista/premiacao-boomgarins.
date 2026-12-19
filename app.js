@@ -82,7 +82,10 @@ function vHome(){
     <div class="trophy">${TROPHY}</div>
     <div class="eyebrow">Edição de Natal <span>&amp;</span> melhores do ano</div>
     <div class="hero">Premiação<br><i>Boomgarins.</i></div>
-    <div class="row"><button class="b-grn" id="openLobby">${nd?"Voltar pra sala":"Criar sala"}</button></div>
+    <div class="roles">
+      <button class="role" id="openLobby"><b>${nd?"Voltar pra sala":"Criar sala"}</b><span>Para quem vai apresentar no telão</span></button>
+      <button class="role" id="asPlayer"><b>Entrar como participante</b><span>Para votar pelo celular</span></button>
+    </div>
   </div>`;
 }
 function qrSVG(){try{if(!window.qrcode)return"";const q=qrcode(0,"M");q.addData(link());q.make();return q.createSvgTag({cellSize:6,margin:1,scalable:true})}catch(e){return""}}
@@ -207,7 +210,8 @@ function vPlayer(){
       <p class="err" id="jerr">${esc(joinErr)}</p>
       <button class="b-grn" type="submit" style="font-size:18px">Entrar na sala</button>
     </form>
-    <p class="note">Digite o código de 4 números que aparece no telão.</p>
+    <p class="note">Digite o código de 4 números que aparece no telão, ou escaneie o QR code.</p>
+    <div class="row"><button class="b-blue" id="toHome">Voltar ao início</button></div>
   </div>`;
   if(connecting)return `<div class="phone"><div class="mini-trophy">${TROPHY}</div><div class="ok">Entrando na sala ${esc(P.pin)}…</div></div>`;
   if(!P.joined){
@@ -386,9 +390,11 @@ $("app").addEventListener("click",async e=>{
     if(id==="backName"){P.draft="";render();return}
     if(id==="enter"){claim(P.draft);return}
     if(id==="send"&&room){const h=hostPeer();if(!h)return;room.presence({r:"p",pin:P.pin,nick:P.nick,av:P.av,co:P.co,c:h.presence.i,k:pick.slice()}).catch(()=>{});sentFor=h.presence.i;render();return}
+    if(id==="toHome"){history.replaceState(null,"",location.pathname);joinErr="";render();return}
     if(id==="leave"){P.joined=false;P.was=false;try{if(room)await room.leave()}catch(err){}room=null;save();if(hashPin())history.replaceState(null,"","#jogar");render()}
     return;
   }
+  if(id==="asPlayer"){location.hash="#jogar";return}
   if(b.dataset.kick!==undefined){const n=b.dataset.kick;b.disabled=true;await sb.rpc("host_kick",{p_pin:S.pin,p_token:S.htok,p_name:n});b.textContent=n+" liberado";return}
   if(id==="openLobby"){if(!S.pin)S.pin=String(1000+Math.floor(Math.random()*9000));save();go("lobby");if(!room)await openRoom(S.pin);render();return}
   if(id==="demo"){const n=pool("v").length;const v=[];for(let j=0;j<7;j++){const a=[...Array(n).keys()].sort(()=>Math.random()-.5);v.push(a.slice(0,Math.min(3,n)))}DEMO={i:0,v,prevCur:S.cur};S.cur=0;S.screen="reveal";S._revealed=false;window.scrollTo(0,0);render();return}
@@ -440,7 +446,7 @@ function boot(){
   lobbyRoom=sb?{join:makeRoom}:null;
   render();
   if(isPlayer()){const hp=hashPin();if(hp)connectPlayer(hp);else if(P.was&&P.wasPin)connectPlayer(P.wasPin)}
-  else openRoom(S.pin).then(()=>render());
+  else if(S.screen!=="home")openRoom(S.pin).then(()=>render());
   setInterval(()=>{if(!isPlayer()&&S.screen!=="question")hostPresence()},15000);
 }
 boot();
