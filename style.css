@@ -150,3 +150,8 @@ body.dead .ccol .cname,body.dead .ccol .ccount{color:#e8e4da}
 .withsus .mname{animation:cpop .8s cubic-bezier(.3,1.6,.5,1) 6.9s both}
 .withsus .hero,.withsus .eyebrow{animation:cpop .7s ease 5.5s both}
 .withsus .sub,.withsus .row{animation:cpop .6s ease 7.4s both}
+
+.ccol.zero{opacity:.45}
+.ccol.zero .ccount{font-size:clamp(18px,2vw,24px)}
+.orn.nopos{background:radial-gradient(circle at 34% 30%,#f3eee8 0,#cfc6bd 50%,#9b918a 100%)}
+body.dead .orn.nopos{background:radial-gradient(circle at 34% 30%,#5a5a62 0,#3a3a40 60%,#222 100%)}
