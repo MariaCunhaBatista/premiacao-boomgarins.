@@ -35,7 +35,7 @@ const FAL=["Alan","Vivi","Dimitri","Débora","Guilherme","Gabriel"];
 const QV=["Quem mais tomou no cu esse ano?","Quem teve a vida amorosa mais complicada?","Quem mais passou vergonha?","Quem mais escutou música esse ano?","Quem mais gastou dinheiro com besteira?","Quem teve mais sorte esse ano?","Quem teve o maior plot twist?","Quem mais viveu de rolê?","Quem mais se ausentou nos rolês?","Quem mais arrumou confusão?","Quem foi o maior emocionado desse ano?","Quem foi o maior fofoqueiro?","Quem tem as melhores histórias pra contar desse ano?","Quem merece o prêmio de Consolação?","Quem mais mobilizou o grupo?","Quem veste os melhores looks?","Quem propõe os melhores rolês?","Quem faz as melhores bebidas?","Quem gera mais entretenimento pro grupo?","Quem é o mais biscoiteiro(a)?","Quem é o mais fotogênico?","Quem é o mais performático?","Quem mais vai embora do rolê?","Quem se esforça mais pra ir ao rolê?"];
 const QF=["Quem faz mais falta no grupo?","Quem saiu do grupo do jeito mais dramático?","Quem a gente mais quer de volta?"];
 const TROPHY=`<svg viewBox="0 0 160 190" aria-hidden="true"><g stroke="#3b1f17" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M40 52 C10 52 10 92 46 96" fill="none" stroke-width="9"/><path d="M40 52 C10 52 10 92 46 96" fill="none" stroke="#ffd23f" stroke-width="4"/><path d="M120 52 C150 52 150 92 114 96" fill="none" stroke-width="9"/><path d="M120 52 C150 52 150 92 114 96" fill="none" stroke="#ffd23f" stroke-width="4"/><path d="M36 40 H124 C124 92 106 118 80 120 C54 118 36 92 36 40Z" fill="#ffd23f"/><path d="M52 52 C52 80 60 98 72 106" fill="none" stroke="#fff3b0" stroke-width="6"/><path d="M70 120 H90 L94 146 H66Z" fill="#f2b81e"/><rect x="46" y="146" width="68" height="22" rx="6" fill="#e2283b"/><rect x="38" y="166" width="84" height="14" rx="5" fill="#fff8ef"/><path d="M38 42 C44 10 92 -2 122 26 L130 40 Z" fill="#e2283b"/><path d="M32 46 C60 34 100 34 128 46 L126 34 C100 24 60 24 34 34Z" fill="#fff8ef"/><circle cx="136" cy="30" r="10" fill="#fff8ef"/><path d="M80 66 l5 10 11 1 -8 8 2 11 -10 -6 -10 6 2 -11 -8 -8 11 -1z" fill="#fff8ef"/></g></svg>`;
-const AV=[{n:"Papai Noel",f:"papai"},{n:"Mamãe Noel",f:"mamae"},{n:"Rena",f:"rena"},{n:"Boneco de neve",f:"boneco"},{n:"Gatinho na meia",f:"gato"}];
+const AV=[{n:"Papai Noel",f:"papai"},{n:"Mamãe Noel",f:"mamae"},{n:"Rena",f:"rena"},{n:"Boneco de neve",f:"boneco"},{n:"Gatinho na meia",f:"gato"},{n:"Biscoito",f:"biscoito"},{n:"Gatinho na bengala",f:"gatinho"},{n:"Coelhinho",f:"coelho"},{n:"Ursinho polar",f:"urso"},{n:"Ratinho",f:"ratinho"},{n:"Duende",f:"duende"},{n:"Pinguim",f:"pinguim"},{n:"Ovelhinha",f:"ovelha"},{n:"Soldadinho",f:"soldado"},{n:"Pinguim de rosa",f:"pinguim2"}];
 const COLS=["#c0394f","#ecb8bb","#7f8f48","#e8c477","#86a9d1","#b49ad0"];
 const avHTML=(a,c,cls="")=>{a=Number.isInteger(a)&&AV[a]?a:0;c=Number.isInteger(c)&&COLS[c]?c:0;return `<span class="av ${cls}" style="--c:${COLS[c]}"><img src="img/${AV[a].f}.png" alt="${esc(AV[a].n)}" draggable="false"></span>`};
 const avFor=n=>{const x=S.avs&&S.avs[n];return x?avHTML(x.a,x.c,"sm"):""};
@@ -68,7 +68,20 @@ function totals(div){
   cats().forEach((c,i)=>{if(c.div!==div||!S.done[i])return;for(const r of tally(i)){const x=t.find(y=>y.n===r.n);if(x){x.p+=r.p;r.m.forEach((v,j)=>x.m[j]+=v)}}});
   return t.sort((a,b)=>b.p-a.p||b.m[0]-a.m[0]||a.n.localeCompare(b.n));
 }
-const players=()=>peers.filter(p=>!p.sameTab&&p.presence&&p.presence.r==="p"&&p.presence.pin===S.pin&&typeof p.presence.nick==="string");
+let dbPlayers=[],dbPlayersKey="",plT=null;
+const players=()=>dbPlayers.map(p=>({sameTab:false,presence:{r:"p",pin:S.pin,nick:String(p.name),av:p.av|0,co:p.co|0}}));
+async function pullPlayers(){
+  if(!sb||!S.pin)return;
+  const pin=isPlayer()?P.pin:S.pin;if(!pin)return;
+  const {data,error}=await sb.from("players").select("name,av,co,joined_at").eq("pin",pin).order("joined_at");
+  if(error||!Array.isArray(data))return;
+  const key=JSON.stringify(data.map(d=>[d.name,d.av,d.co]));if(key===dbPlayersKey)return;
+  dbPlayersKey=key;dbPlayers=data;
+  if(isPlayer()){if(!P.joined)render();return}
+  S.avs=S.avs||{};for(const d of data)S.avs[d.name]={a:d.av|0,c:d.co|0};save();
+  if(S.screen==="lobby"&&!ov)render();else if(S.screen==="question")updateStatus();
+}
+function startPlayersPoll(){clearInterval(plT);pullPlayers();plT=setInterval(()=>{if(isPlayer()?(room&&!P.joined):["lobby","question","count"].includes(S.screen))pullPlayers()},2000)}
 const votedNow=()=>Object.keys(S.live[S.cur]||{}).length+(S.votes[S.cur]||[]).length;
 
 function confetti(n=140){
@@ -237,7 +250,7 @@ function vPlayer(){
   if(!P.joined){
     const h0=hostPeer(),hp0=h0&&h0.presence;
     if(!hp0)return `<div class="phone"><div class="ok">Procurando a sala ${esc(P.pin)}…</div><p class="sub">O telão precisa estar aberto.</p><div class="row"><button class="b-blue" id="leave">Trocar de sala</button></div></div>`;
-    const taken=new Set(peers.filter(p=>!p.sameTab&&p.presence&&p.presence.r==="p"&&p.presence.pin===P.pin).map(p=>p.presence.nick));
+    const taken=new Set(dbPlayers.map(d=>String(d.name)).filter(n=>!(P.was&&n===P.nick)));
     const ppl=Array.isArray(hp0.ppl)?hp0.ppl.map(String):[];
     if(P.draft&&!taken.has(P.draft))return `<div class="phone"><div class="big">Oi, ${esc(P.draft)}!</div>
       <p class="sub">Escolha seu ícone e sua cor.</p>
@@ -382,7 +395,7 @@ async function openRoom(pin){
       if(/sala_ocupada/.test(error.message)){pin=S.pin=String(1000+Math.floor(Math.random()*9000));save();continue}
       break}
   }
-  try{room=await lobbyRoom.join("boom-"+pin);room.onPeers(onPeers);room.onVote(gotVote);room.onAck(gotAck);return room}catch(e){room=null;return null}
+  try{room=await lobbyRoom.join("boom-"+pin);room.onPeers(onPeers);room.onVote(gotVote);room.onAck(gotAck);dbPlayersKey="";dbPlayers=[];startPlayersPoll();return room}catch(e){room=null;return null}
 }
 function gotVote(v){
   if(isPlayer()||!v||v.pin!==S.pin||typeof v.nick!=="string"||!Array.isArray(v.k))return;
@@ -437,10 +450,10 @@ async function connectPlayer(pin){
 }
 async function claim(name,silent){
   joinErr="";
-  const {error}=await sb.rpc("join_room",{p_pin:P.pin,p_name:name,p_token:TOK});
+  const {error}=await sb.rpc("join_room_v2",{p_pin:P.pin,p_name:name,p_token:TOK,p_av:P.av|0,p_co:P.co|0});
   if(error){P.was=false;if(!silent)joinErr=/nome_ocupado/.test(error.message)?"Esse nome já entrou em outro celular. Peça pra liberar no telão.":/sala_nao_existe/.test(error.message)?"Essa sala não existe. Confira o código no telão.":"Não deu para entrar. Tente de novo.";save();render();return}
   P.nick=name;P.joined=true;P.was=true;P.wasPin=P.pin;save();
-  P.draft="";if(room)room.presence({r:"p",pin:P.pin,nick:name,av:P.av,co:P.co,c:null,k:null}).catch(()=>{});
+  P.draft="";
   render();
 }
 $("app").addEventListener("submit",async e=>{
@@ -458,13 +471,13 @@ $("app").addEventListener("click",async e=>{
     if(b.dataset.co!==undefined){P.co=+b.dataset.co;save();render();return}
     if(id==="backName"){P.draft="";render();return}
     if(id==="enter"){claim(P.draft);return}
-    if(id==="send"&&room){const h=hostPeer();if(!h)return;const v={pin:P.pin,nick:P.nick,c:h.presence.i,k:pick.slice()};sentFor=v.c;ackFor=null;voteErr="";room.send("v",v);sb.rpc("cast_vote",{p_pin:P.pin,p_name:P.nick,p_token:TOK,p_cat:v.c,p_picks:v.k}).then(({error})=>{if(sentFor!==v.c)return;if(!error){clearInterval(voteRetry);voteRetry=null;ackFor=v.c;render()}else if(/votacao_fechada/.test(error.message)){voteErr="A votação dessa pergunta já fechou.";render()}else if(/nao_entrou/.test(error.message)){voteErr="Seu nome saiu da sala. Toque em Trocar de sala e entre de novo.";render()}},()=>{});clearInterval(voteRetry);let tries=0;voteRetry=setInterval(()=>{if(++tries>15||!room){clearInterval(voteRetry);voteRetry=null;return}room.send("v",v)},2000);room.presence({r:"p",pin:P.pin,nick:P.nick,av:P.av,co:P.co,c:v.c,k:v.k}).catch(()=>{});render();return}
+    if(id==="send"&&room){const h=hostPeer();if(!h)return;const v={pin:P.pin,nick:P.nick,c:h.presence.i,k:pick.slice()};sentFor=v.c;ackFor=null;voteErr="";room.send("v",v);sb.rpc("cast_vote",{p_pin:P.pin,p_name:P.nick,p_token:TOK,p_cat:v.c,p_picks:v.k}).then(({error})=>{if(sentFor!==v.c)return;if(!error){clearInterval(voteRetry);voteRetry=null;ackFor=v.c;render()}else if(/votacao_fechada/.test(error.message)){voteErr="A votação dessa pergunta já fechou.";render()}else if(/nao_entrou/.test(error.message)){voteErr="Seu nome saiu da sala. Toque em Trocar de sala e entre de novo.";render()}},()=>{});clearInterval(voteRetry);let tries=0;voteRetry=setInterval(()=>{if(++tries>15||!room){clearInterval(voteRetry);voteRetry=null;return}room.send("v",v)},2000);render();return}
     if(id==="toHome"){history.replaceState(null,"",location.pathname);joinErr="";render();return}
     if(id==="leave"){P.joined=false;P.was=false;try{if(room)await room.leave()}catch(err){}room=null;save();if(hashPin())history.replaceState(null,"","#jogar");render()}
     return;
   }
   if(id==="asPlayer"){location.hash="#jogar";return}
-  if(b.dataset.kick!==undefined){const n=b.dataset.kick;b.disabled=true;await sb.rpc("host_kick",{p_pin:S.pin,p_token:S.htok,p_name:n});b.textContent=n+" liberado";return}
+  if(b.dataset.kick!==undefined){const n=b.dataset.kick;b.disabled=true;await sb.rpc("host_kick",{p_pin:S.pin,p_token:S.htok,p_name:n});b.textContent=n+" liberado";dbPlayersKey="";pullPlayers();return}
   if(id==="newRoom"){
     const nd=Object.keys(S.done).length;
     if(nd&&!newArm){newArm=true;render();setTimeout(()=>{newArm=false;if(S.screen==="lobby")render()},4000);return}
