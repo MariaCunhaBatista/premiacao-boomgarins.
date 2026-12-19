@@ -39,6 +39,8 @@ const AV=[{n:"Papai Noel",f:"papai"},{n:"Mamãe Noel",f:"mamae"},{n:"Rena",f:"re
 const COLS=["#c0394f","#ecb8bb","#7f8f48","#e8c477","#86a9d1","#b49ad0"];
 const avHTML=(a,c,cls="")=>{a=Number.isInteger(a)&&AV[a]?a:0;c=Number.isInteger(c)&&COLS[c]?c:0;return `<span class="av ${cls}" style="--c:${COLS[c]}"><img src="img/${AV[a].f}.png" alt="${esc(AV[a].n)}" draggable="false"></span>`};
 const avFor=n=>{const x=S.avs&&S.avs[n];return x?avHTML(x.a,x.c,"sm"):""};
+const APP_V=13;
+setInterval(async()=>{try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});const j=await r.json();if(j&&j.v>APP_V&&(isPlayer()?!(hostPeer()&&hostPeer().presence.st==="q"):["home","lobby","board","setup"].includes(S.screen)))location.reload()}catch(e){}},45000);
 const KEY="boomgarins-live-v2",PKEY="boomgarins-player-v2";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -383,7 +385,7 @@ function pollVotes(){
     const {data,error}=await sb.from("votes").select("voter,picks").eq("pin",S.pin).eq("cat",cur);
     if(error||!Array.isArray(data)||S.screen!=="question"||S.cur!==cur)return;
     const n=pool(cats()[cur].div).length,m=S.live[cur]=S.live[cur]||{};let ch=false;
-    for(const r of data){const k=(r.picks||[]).filter(x=>Number.isInteger(x)&&x>=0&&x<n);if(k.length!==Math.min(1,n)||new Set(k).size!==k.length)continue;const vk=String(r.voter).slice(0,40);if(JSON.stringify(m[vk])!==JSON.stringify(k)){m[vk]=k;ch=true}}
+    for(const r of data){const k=(r.picks||[]).map(Number).filter(x=>Number.isInteger(x)&&x>=0&&x<n).slice(0,1);if(!k.length)continue;const vk=String(r.voter).slice(0,40);if(JSON.stringify(m[vk])!==JSON.stringify(k)){m[vk]=k;ch=true}}
     if(ch){save();updateStatus()}
   };
   pull();pollT=setInterval(pull,1200);
