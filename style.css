@@ -155,3 +155,22 @@ body.dead .ccol .cname,body.dead .ccol .ccount{color:#e8e4da}
 .ccol.zero .ccount{font-size:clamp(18px,2vw,24px)}
 .orn.nopos{background:radial-gradient(circle at 34% 30%,#f3eee8 0,#cfc6bd 50%,#9b918a 100%)}
 body.dead .orn.nopos{background:radial-gradient(circle at 34% 30%,#5a5a62 0,#3a3a40 60%,#222 100%)}
+
+/* config */
+.cfg{max-width:980px;margin:0 auto;text-align:left}
+.cfgbox{margin-top:22px}
+.cfgbox h3{margin:0 0 10px;font:800 22px Georgia,serif;display:flex;align-items:center;gap:10px}
+.cfgbox h3 small{font:700 13px "Trebuchet MS",sans-serif;background:var(--pink);border-radius:99px;padding:2px 10px}
+.cfggrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 28px}
+.pchips{display:flex;flex-wrap:wrap;gap:8px}
+.pchip{display:inline-flex;align-items:center;gap:6px;background:var(--paper);border:1.5px solid var(--ink);border-radius:99px;padding:4px 4px 4px 14px;font-weight:700}
+.x{min-height:0;width:32px;height:32px;padding:0;border-radius:50%;font-size:18px;line-height:1;display:grid;place-items:center;flex:none}
+.x:hover{background:var(--burg);color:#fff4ea;transform:none}
+.addrow{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.addrow .txt{flex:1 1 220px;min-width:0;text-align:left;font-size:16px;padding:12px 14px;margin:0}
+.addrow #sDur{flex:0 0 110px}
+.qlist{margin:0;padding:0;list-style:none;counter-reset:q;display:grid;gap:6px;max-height:420px;overflow:auto;border:1.5px solid var(--ink);border-radius:16px;padding:8px;background:var(--paper)}
+.qlist li{counter-increment:q;display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:8px;padding:6px 6px 6px 4px;border-radius:10px}
+.qlist li::before{content:counter(q);font-weight:800;opacity:.55;text-align:right}
+.qlist li:nth-child(odd){background:rgba(74,18,32,.04)}
+.qlist li.donq span{text-decoration:line-through;opacity:.55}

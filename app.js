@@ -35,11 +35,11 @@ const FAL=["Alan","Vivi","Dimitri","Débora","Guilherme","Gabriel"];
 const QV=["Quem mais tomou no cu esse ano?", "Quem teve a vida amorosa mais complicada?", "Quem mais passou vergonha?", "Quem mais gastou dinheiro com besteira?", "Quem teve o maior plot twist?", "Quem mais viveu de rolê?", "Quem mais se ausentou nos rolês?",  "Quem foi o maior emocionado desse ano?", "Quem foi o maior fofoqueiro?", "Quem tem as melhores histórias pra contar desse ano?", "Quem propõe os melhores rolês?", "Quem gera mais entretenimento pro grupo?", "Quem é o mais biscoiteiro(a)?", "Quem é o mais performático?", "Quem mais vai embora do rolê?", "Quem se esforça mais pra ir ao rolê?", "Quem tem as melhores figurinhas ou memes?", "Quem mais lê tudo no grupo e responde só mentalmente?", "Quem mais joga uma bomba no grupo e desaparece?", "Quem foi o rei ou rainha do \"já estou chegando\"?", "Quem prometeu \"nunca mais bebo\" e logo depois voltou a beber?", "Quem mais perdeu coisa no rolê?", "Quem mais topa qualquer ideia maluca sem nem pensar?", "Quem foi a maior revelação do ano no grupo?", "Quem mais sofre de FOMO quando o grupo sai sem ela?", "Quem mais diz que está off e duas horas depois aparece no rolê?", "Quem mais manda mensagem sem filtro na pior hora possível?", "Quem mais reclama que está liso mas sempre aparece na resenha?", "Quem mais sofreu trabalhando em domingo ou feriado?", "Quem mais passou raiva por causa das eleições?", "Quem mais chama o grupo pra jogar e depois some?"];
 const QF=["Qual saída foi o maior livramento do ano?", "Quem hoje em dia você já não sente mais falta nos rolês?", "Quem saiu do grupo do jeito mais dramático?", "Quem era a pessoa mais moralmente duvidosa?", "Quem teve o maior arco de vilão?", "Quem mais jurava que era a vítima da história sendo claramente o problema?", "Quem tinha a voz mais irritante pra ficar ouvindo conversa fiada?", "Quem tinha os papos mais chatos no meio do rolê?", "Quem mais precisa de terapia urgente?", "Quem envelheceu pior na nossa memória?", "Quem faria você atravessar a rua se esbarrasse hoje?", "Quem não receberia um copo d'água seu nem no deserto?", "Quem mais inventava ou aumentava histórias pra sair bonito na fita?", "Quem só foi de arrasta porque escolheu andar colado com quem não devia?", "Quem tem a maior galeria de inimigos pela cidade?", "Quem ainda sabe de todas as fofocas mesmo estando no além?", "Quem a gente mais reza pra continuar morto em 2027?", "Se vocês tivessem que escolher uma pessoa pra voltar pro grupo, quem seria?"];
 const TROPHY=`<svg viewBox="0 0 160 190" aria-hidden="true"><g stroke="#3b1f17" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M40 52 C10 52 10 92 46 96" fill="none" stroke-width="9"/><path d="M40 52 C10 52 10 92 46 96" fill="none" stroke="#ffd23f" stroke-width="4"/><path d="M120 52 C150 52 150 92 114 96" fill="none" stroke-width="9"/><path d="M120 52 C150 52 150 92 114 96" fill="none" stroke="#ffd23f" stroke-width="4"/><path d="M36 40 H124 C124 92 106 118 80 120 C54 118 36 92 36 40Z" fill="#ffd23f"/><path d="M52 52 C52 80 60 98 72 106" fill="none" stroke="#fff3b0" stroke-width="6"/><path d="M70 120 H90 L94 146 H66Z" fill="#f2b81e"/><rect x="46" y="146" width="68" height="22" rx="6" fill="#e2283b"/><rect x="38" y="166" width="84" height="14" rx="5" fill="#fff8ef"/><path d="M38 42 C44 10 92 -2 122 26 L130 40 Z" fill="#e2283b"/><path d="M32 46 C60 34 100 34 128 46 L126 34 C100 24 60 24 34 34Z" fill="#fff8ef"/><circle cx="136" cy="30" r="10" fill="#fff8ef"/><path d="M80 66 l5 10 11 1 -8 8 2 11 -10 -6 -10 6 2 -11 -8 -8 11 -1z" fill="#fff8ef"/></g></svg>`;
-const AV=[{n:"Papai Noel",f:"papai"},{n:"Mamãe Noel",f:"mamae"},{n:"Rena",f:"rena"},{n:"Boneco de neve",f:"boneco"},{n:"Gatinho na meia",f:"gato"},{n:"Biscoito",f:"biscoito"},{n:"Gatinho na bengala",f:"gatinho"},{n:"Coelhinho",f:"coelho"},{n:"Ursinho polar",f:"urso"},{n:"Ratinho",f:"ratinho"},{n:"Duende",f:"duende"},{n:"Pinguim",f:"pinguim"},{n:"Ovelhinha",f:"ovelha"},{n:"Soldadinho",f:"soldado"},{n:"Pinguim de rosa",f:"pinguim2"}];
+const AV=[{n:"Papai Noel",f:"papai"},{n:"Mamãe Noel",f:"mamae"},{n:"Rena",f:"rena"},{n:"Boneco de neve",f:"boneco"},{n:"Gatinho na meia",f:"gato"},{n:"Biscoito",f:"biscoito"},{n:"Gatinho na bengala",f:"gatinho"},{n:"Coelhinho",f:"coelho"},{n:"Ursinho polar",f:"urso"},{n:"Ratinho",f:"ratinho"},{n:"Duende",f:"duende"},{n:"Pinguim",f:"pinguim"},{n:"Ovelhinha",f:"ovelha"},{n:"Soldadinho",f:"soldado"},{n:"Pinguim de rosa",f:"pinguim2"},{n:"Morceguinho",f:"morcego"}];
 const COLS=["#c0394f","#ecb8bb","#7f8f48","#e8c477","#86a9d1","#b49ad0"];
 const avHTML=(a,c,cls="")=>{a=Number.isInteger(a)&&AV[a]?a:0;c=Number.isInteger(c)&&COLS[c]?c:0;return `<span class="av ${cls}" style="--c:${COLS[c]}"><img src="img/${AV[a].f}.png" alt="${esc(AV[a].n)}" draggable="false"></span>`};
 const avFor=n=>{const x=S.avs&&S.avs[n];return x?avHTML(x.a,x.c,"sm"):""};
-const APP_V=18;
+const APP_V=19;
 setInterval(async()=>{try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});const j=await r.json();if(j&&j.v>APP_V&&(isPlayer()?!(hostPeer()&&hostPeer().presence.st==="q"):["home","lobby","board","setup"].includes(S.screen)))location.reload()}catch(e){}},45000);
 const KEY="boomgarins-live-v2",PKEY="boomgarins-player-v2";
 const $=id=>document.getElementById(id);
@@ -218,17 +218,36 @@ function vFinalF(){
   <div class="row"><button class="b-grn" id="toFinal">Ver o pódio dos vivos</button><button class="b-blue" id="toBoard">Ver o placar completo</button></div></div>`;
 }
 function vSetup(){
-  return `<div class="card">
+  const ppl=(div,title)=>{const arr=div==="v"?S.cfg.vivos:S.cfg.fal;return `<section class="cfgbox">
+    <h3>${title} <small>${arr.length}</small></h3>
+    <div class="pchips">${arr.map((n,i)=>`<span class="pchip">${esc(n)}<button class="x" data-delp="${div}|${i}" aria-label="Tirar ${esc(n)}">×</button></span>`).join("")||`<p class="note">Ninguém ainda.</p>`}</div>
+    <div class="addrow"><input class="txt" id="addP${div}" placeholder="Nome" maxlength="40" aria-label="Nome para adicionar em ${title}"><button class="b-grn" data-addp="${div}">Adicionar</button></div></section>`};
+  const qs=(div,title)=>{const arr=div==="v"?S.cfg.qv:S.cfg.qf;return `<section class="cfgbox">
+    <h3>${title} <small>${arr.length}</small></h3>
+    <ol class="qlist">${arr.map((q,i)=>`<li${S.done[div==="v"?i:S.cfg.qv.length+i]?' class="donq"':""}><span>${esc(q)}</span><button class="x" data-delq="${div}|${i}" aria-label="Tirar pergunta">×</button></li>`).join("")}</ol>
+    <div class="addrow"><input class="txt" id="addQ${div}" placeholder="Nova pergunta" maxlength="200" aria-label="Nova pergunta em ${title}"><button class="b-grn" data-addq="${div}">Adicionar</button></div></section>`};
+  return `<div class="card cfg">
     <div class="big" style="font-size:36px;margin-top:0">Configurar</div>
-    <label class="lb" for="sDur">Tempo para votar em cada pergunta (segundos)</label><input class="txt" id="sDur" type="number" min="10" max="180" value="${S.cfg.dur}" style="max-width:180px;text-align:left">
-    <label class="lb" for="sV">Vivos, um nome por linha</label><textarea id="sV">${esc(S.cfg.vivos.join("\n"))}</textarea>
-    <label class="lb" for="sF">Falecidos, um nome por linha</label><textarea id="sF">${esc(S.cfg.fal.join("\n"))}</textarea>
-    <label class="lb" for="sQV">Categorias dos vivos, uma por linha</label><textarea id="sQV" style="min-height:260px">${esc(S.cfg.qv.join("\n"))}</textarea>
-    <label class="lb" for="sQF">Categorias da rodada dos falecidos, uma por linha (deixe vazio para pular)</label><textarea id="sQF">${esc(S.cfg.qf.join("\n"))}</textarea>
-    <p class="note">Mudar nomes ou categorias zera os votos.</p>
-    <div class="row" style="justify-content:flex-start"><button class="b-grn" id="saveCfg">Salvar</button><button class="b-blue" id="demo">Ver pódio de exemplo</button><button class="b-red" id="reset">${resetArm?"Toque de novo para apagar tudo":"Zerar votos"}</button></div></div>`;
+    <p class="note">As mudanças valem na hora e não apagam os votos que já foram feitos. Perguntas já reveladas aparecem riscadas.</p>
+    <section class="cfgbox"><h3>Tempo para votar em cada pergunta</h3><div class="addrow"><input class="txt" id="sDur" type="number" min="10" max="180" value="${S.cfg.dur}" aria-label="Segundos por pergunta"><span class="note" style="margin:0">segundos</span><button class="b-blue" id="saveDur">Salvar tempo</button></div></section>
+    <div class="cfggrid">${ppl("v","Vivos")}${ppl("f","Falecidos")}</div>
+    ${qs("v","Perguntas dos vivos")}
+    ${qs("f","Perguntas dos falecidos")}
+    <div class="row" style="justify-content:flex-start"><button class="b-blue" id="demo">Ver pódio de exemplo</button><button class="b-red" id="reset">${resetArm?"Toque de novo para apagar tudo":"Zerar votos"}</button></div></div>`;
 }
-
+function applyCfg(nc){
+  const oldCats=cats(),oldPool={v:S.cfg.vivos.slice(),f:S.cfg.fal.slice()};
+  S.cfg=nc;const newCats=cats(),used=new Set(),map={};
+  oldCats.forEach((c,i)=>{const j=newCats.findIndex((d,jj)=>!used.has(jj)&&d.div===c.div&&d.q===c.q);if(j>=0){map[i]=j;used.add(j)}});
+  const rp=(div,picks)=>picks.map(k=>pool(div).indexOf(oldPool[div][k])).filter(k=>k>=0);
+  const nv={},nl={},nd={};
+  for(const i in S.votes||{}){const j=map[i];if(j===undefined)continue;const d=oldCats[i].div;nv[j]=S.votes[i].map(p=>rp(d,p)).filter(p=>p.length)}
+  for(const i in S.live||{}){const j=map[i];if(j===undefined)continue;const d=oldCats[i].div,o={};for(const who in S.live[i]){const p=rp(d,S.live[i][who]);if(p.length)o[who]=p}nl[j]=o}
+  for(const i in S.done||{}){const j=map[i];if(j!==undefined)nd[j]=true}
+  S.votes=nv;S.live=nl;S.done=nd;
+  if(map[S.cur]!==undefined)S.cur=map[S.cur];else{let k=0;while(S.done[k])k++;S.cur=Math.min(k,Math.max(0,newCats.length-1))}
+  save();
+}
 /* ---------- local vote overlay ---------- */
 let ov=null,newArm=false;
 function drawOv(){
@@ -516,13 +535,11 @@ $("app").addEventListener("click",async e=>{
   if(id==="toConsol"){go("consol");return}
   if(id==="toBoard"){S._from=S.screen;go("board");return}
   if(id==="back"){const f=S._from&&S._from!=="board"?S._from:"lobby";S.screen=f;S._revealed=true;save();render();return}
-  if(id==="saveCfg"){
-    const L=x=>$(x).value.split("\n").map(s=>s.trim()).filter(Boolean);
-    const dur=Math.max(10,Math.min(180,parseInt($("sDur").value,10)||30));
-    const cfg={vivos:L("sV"),fal:L("sF"),qv:L("sQV"),qf:L("sQF"),dur};
-    const same=JSON.stringify({...cfg,dur:0})===JSON.stringify({...S.cfg,dur:0});
-    if(!same){S.votes={};S.live={};S.done={};S.cur=0}
-    S.cfg=cfg;go("home");return}
+  if(b.dataset.delp!==undefined){const [d,i]=b.dataset.delp.split("|");const nc=JSON.parse(JSON.stringify(S.cfg));(d==="v"?nc.vivos:nc.fal).splice(+i,1);applyCfg(nc);render();return}
+  if(b.dataset.addp!==undefined){const d=b.dataset.addp,inp=$("addP"+d),n=(inp.value||"").trim().slice(0,40);const nc=JSON.parse(JSON.stringify(S.cfg)),arr=d==="v"?nc.vivos:nc.fal;if(!n||arr.includes(n)){inp.focus();return}arr.push(n);applyCfg(nc);render();$("addP"+d)?.focus();return}
+  if(b.dataset.delq!==undefined){const [d,i]=b.dataset.delq.split("|");const nc=JSON.parse(JSON.stringify(S.cfg));(d==="v"?nc.qv:nc.qf).splice(+i,1);applyCfg(nc);render();return}
+  if(b.dataset.addq!==undefined){const d=b.dataset.addq,inp=$("addQ"+d),q=(inp.value||"").trim().slice(0,200);if(!q){inp.focus();return}const nc=JSON.parse(JSON.stringify(S.cfg));(d==="v"?nc.qv:nc.qf).push(q);applyCfg(nc);render();$("addQ"+d)?.focus();return}
+  if(id==="saveDur"){S.cfg.dur=Math.max(10,Math.min(180,parseInt($("sDur").value,10)||30));save();b.textContent="Tempo salvo";return}
   if(id==="reset"){if(!resetArm){resetArm=true;render();setTimeout(()=>{resetArm=false;if(S.screen==="setup")render()},4000);return}
     resetArm=false;S.votes={};S.live={};S.done={};S.cur=0;if(sb&&S.htok)sb.rpc("host_clear",{p_pin:S.pin,p_token:S.htok,p_cat:null}).then(()=>{},()=>{});go("home");return}
 });
@@ -539,6 +556,7 @@ $("mMoon").onclick=()=>goDiv("f");
 $("hHome").onclick=()=>go("home");
 $("hBoard").onclick=()=>{S._from=S.screen==="board"?S._from:S.screen;go("board")};
 $("hSetup").onclick=()=>go("setup");
+$("app").addEventListener("keydown",e=>{if(e.key!=="Enter"||!e.target.id)return;const m=e.target.id.match(/^add([PQ])([vf])$/);if(!m)return;e.preventDefault();document.querySelector(`[data-add${m[1].toLowerCase()}="${m[2]}"]`)?.click()});
 addEventListener("hashchange",()=>{if(isPlayer()&&hashPin()&&hashPin()!==P.pin)connectPlayer(hashPin());else render()});
 
 /* ---------- boot ---------- */
